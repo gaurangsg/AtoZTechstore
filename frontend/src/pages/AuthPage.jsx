@@ -1,7 +1,8 @@
 import Seo from '@/components/seo/Seo';
-import { Link, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
-import { apiRequest, clearAuthSession, persistAuthSession } from '@/lib/api';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { apiRequest } from '@/lib/api';
+import { safeReturnPath, useCustomerAuth } from '@/features/auth/AuthContext';
 
 const copy = {
   login: ['Sign in', 'Sign in to your AtoZ account.', '/signup', 'Create an account'],
@@ -15,12 +16,20 @@ export default function AuthPage({ mode }) {
   const isCustomerAuthPage = mode === 'login' || mode === 'signup';
   const isSplitAuthPage = isCustomerAuthPage || mode === 'admin';
   const navigate = useNavigate();
+  const location = useLocation();
+  const { status, authenticate, signOut } = useCustomerAuth();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (isCustomerAuthPage && status === 'authenticated') {
+      navigate(safeReturnPath(location.state?.returnTo), { replace: true });
+    }
+  }, [isCustomerAuthPage, location.state?.returnTo, navigate, status]);
 
   async function submitAuthForm(event) {
     event.preventDefault();
@@ -36,7 +45,7 @@ export default function AuthPage({ mode }) {
       });
 
       if (result.data.session) {
-        persistAuthSession(result.data.session);
+        await authenticate(result.data.session);
       }
 
       if (mode === 'admin') {
@@ -44,23 +53,22 @@ export default function AuthPage({ mode }) {
           await apiRequest('/api/admin/me');
         } catch (error) {
           if (error.status === 403) {
-            clearAuthSession();
+            signOut();
             throw new Error('This AtoZ account does not have administrator access.');
           }
-          if (error.status === 401) clearAuthSession();
+          if (error.status === 401) signOut();
           throw error;
         }
         navigate('/admin/orders', { replace: true });
         return;
       }
 
-      setSuccessMessage(
-        result.data.confirmationRequired
-          ? 'If this address can be registered, check your email for the next step.'
-          : isRegistration
-            ? 'Your account is ready and you are signed in.'
-            : 'You are signed in.'
-      );
+      if (result.data.confirmationRequired) {
+        setSuccessMessage('Check your email to confirm your new account, then sign in to continue.');
+        return;
+      }
+
+      navigate(safeReturnPath(location.state?.returnTo), { replace: true });
     } catch (error) {
       setErrorMessage(error.message || 'The request could not be completed. Please try again.');
     } finally {
@@ -151,7 +159,7 @@ export default function AuthPage({ mode }) {
           {isCustomerAuthPage ? (
             <p className="customer-auth-switch">
               <span>{mode === 'login' ? 'Don’t have an account?' : 'Already have an account?'}</span>
-              <Link to={linkTo}>{mode === 'login' ? 'Sign up' : 'Sign in'}</Link>
+              <Link to={linkTo} state={{ returnTo: location.state?.returnTo }}>{mode === 'login' ? 'Sign up' : 'Sign in'}</Link>
             </p>
           ) : mode === 'admin' ? (
             <p className="customer-auth-switch"><Link to="/">Back to the customer storefront</Link></p>

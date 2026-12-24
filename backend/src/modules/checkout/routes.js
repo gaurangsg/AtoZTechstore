@@ -1,7 +1,7 @@
 const express = require('express');
 const { z } = require('zod');
 const controller = require('./controller');
-const { optionalAuthenticateUser } = require('../../middleware/authenticateUser');
+const { authenticateUser } = require('../../middleware/authenticateUser');
 const { validateBody } = require('../../middleware/validateBody');
 
 const router = express.Router();
@@ -26,6 +26,6 @@ const checkoutSchema = z.object({
   customerNote: z.string().trim().max(500).optional()
 }).strict();
 
-router.post('/orders', optionalAuthenticateUser, validateBody(checkoutSchema), controller.createOrder);
+router.post('/orders', authenticateUser, validateBody(checkoutSchema), controller.createOrder);
 
 module.exports = router;

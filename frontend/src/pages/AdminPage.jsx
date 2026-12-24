@@ -2,11 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowUpRight, Boxes, Check, ChevronDown, CircleAlert, Clock3, ExternalLink,
-  LayoutDashboard, LogOut, MessageCircle, PackageCheck, RefreshCw, Search, ShieldCheck, ShoppingBag
+  LayoutDashboard, LogOut, MessageCircle, PackageCheck, RefreshCw, Search, ShieldCheck, ShoppingBag, Users
 } from 'lucide-react';
 import Seo from '@/components/seo/Seo';
 import LoadingState from '@/components/feedback/LoadingState';
-import { apiRequest, clearAuthSession } from '@/lib/api';
+import { apiRequest } from '@/lib/api';
+import { useCustomerAuth } from '@/features/auth/AuthContext';
+import AdminCustomersPanel from './AdminCustomersPanel';
 
 const orderStatuses = [
   ['pending_payment', 'Awaiting confirmation'],
@@ -26,7 +28,7 @@ const paymentStatuses = [
   ['refunded', 'Refunded']
 ];
 const unavailableSections = [
-  ['products', 'Products'], ['inventory', 'Inventory'], ['customers', 'Customers'],
+  ['products', 'Products'], ['inventory', 'Inventory'],
   ['coupons', 'Coupons'], ['reviews', 'Reviews'], ['reports', 'Sales reports']
 ];
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
@@ -59,6 +61,7 @@ function waLink(order) {
 export default function AdminPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { signOut: clearCustomerSession } = useCustomerAuth();
   const [admin, setAdmin] = useState(null);
   const [accessLoading, setAccessLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
@@ -83,7 +86,7 @@ export default function AdminPage() {
       .catch(error => {
         if (!active) return;
         if (error.status === 401 || error.status === 403) {
-          clearAuthSession();
+          clearCustomerSession();
           navigate('/admin/login', { replace: true });
           return;
         }
@@ -94,7 +97,7 @@ export default function AdminPage() {
       });
 
     return () => { active = false; };
-  }, [navigate]);
+  }, [clearCustomerSession, navigate]);
 
   const loadOrders = useCallback(async ({ offset = 0, append = false, quiet = false } = {}) => {
     if (quiet) setRefreshing(true);
@@ -117,7 +120,7 @@ export default function AdminPage() {
       });
     } catch (error) {
       if (error.status === 401 || error.status === 403) {
-        clearAuthSession();
+        clearCustomerSession();
         navigate('/admin/login', { replace: true });
       } else {
         setErrorMessage(error.message || 'Orders could not be loaded.');
@@ -126,16 +129,16 @@ export default function AdminPage() {
       if (quiet) setRefreshing(false);
       else setLoading(false);
     }
-  }, [navigate, statusFilter]);
+  }, [clearCustomerSession, navigate, statusFilter]);
 
   useEffect(() => {
-    if (!admin) return undefined;
+    if (!admin || section === 'customers') return undefined;
     loadOrders();
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') loadOrders({ quiet: true });
     }, 8000);
     return () => window.clearInterval(timer);
-  }, [admin, loadOrders]);
+  }, [admin, loadOrders, section]);
 
   const visibleOrders = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -170,7 +173,7 @@ export default function AdminPage() {
   }
 
   function signOut() {
-    clearAuthSession();
+    clearCustomerSession();
     navigate('/admin/login', { replace: true });
   }
 
@@ -211,6 +214,7 @@ export default function AdminPage() {
           <span className="admin-sidebar-label">WORKSPACE</span>
           <NavLink to="/admin/overview" className={section === 'overview' ? 'active' : ''}><LayoutDashboard size={17} aria-hidden="true" /> Overview</NavLink>
           <NavLink to="/admin/orders" className={section === 'orders' ? 'active' : ''}><ShoppingBag size={17} aria-hidden="true" /> Orders</NavLink>
+          <NavLink to="/admin/customers" className={section === 'customers' ? 'active' : ''}><Users size={17} aria-hidden="true" /> Customers</NavLink>
           <span className="admin-sidebar-label admin-sidebar-coming-label">COMING NEXT</span>
           {unavailableSections.map(([key, label]) => (
             <span className="admin-sidebar-disabled" aria-disabled="true" key={key}><Boxes size={16} aria-hidden="true" />{label}<small>Next</small></span>
@@ -220,8 +224,8 @@ export default function AdminPage() {
 
         <main className="admin-main">
           <div className="admin-page-heading">
-            <div><span className="admin-eyebrow">STORE OPERATIONS</span><h1>{section === 'overview' ? 'A clear view of every order.' : 'Orders'}</h1><p>Review incoming requests and keep each order moving.</p></div>
-            <div className="admin-live-state"><span className="admin-live-dot" /> Refreshes every 8 seconds</div>
+            <div><span className="admin-eyebrow">STORE OPERATIONS</span><h1>{section === 'overview' ? 'A clear view of every order.' : section === 'customers' ? 'Customer accounts' : 'Orders'}</h1><p>{section === 'customers' ? 'Registered customer contact details for store operations.' : 'Review incoming requests and keep each order moving.'}</p></div>
+            {section !== 'customers' && <div className="admin-live-state"><span className="admin-live-dot" /> Refreshes every 8 seconds</div>}
           </div>
 
           {errorMessage && (
@@ -229,6 +233,7 @@ export default function AdminPage() {
           )}
           {feedback && <p className="admin-feedback" role="status"><Check size={16} aria-hidden="true" />{feedback}</p>}
 
+          {section === 'customers' ? <AdminCustomersPanel /> : <>
           <section className="admin-stat-grid" aria-label="Order summary">
             <article className="admin-stat-card"><span className="admin-stat-icon"><ShoppingBag size={18} aria-hidden="true" /></span><span>All orders</span><strong>{summary.total}</strong><small>Across the store</small></article>
             <article className="admin-stat-card"><span className="admin-stat-icon is-warm"><Clock3 size={18} aria-hidden="true" /></span><span>Awaiting confirmation</span><strong>{summary.awaitingPayment}</strong><small>Needs a store response</small></article>
@@ -318,6 +323,7 @@ export default function AdminPage() {
             )}
           </section>
           <p className="admin-footnote">UPI instructions are shared manually in WhatsApp. Mark payments as received only after you verify them.</p>
+          </>}
         </main>
       </div>
     </div>

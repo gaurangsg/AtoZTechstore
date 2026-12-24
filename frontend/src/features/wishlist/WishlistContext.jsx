@@ -1,12 +1,17 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { useToast } from '@/components/feedback/ToastContext';
+import { useCustomerAuth, useRequireSignIn } from '@/features/auth/AuthContext';
 
-const STORAGE_KEY = 'atoz_guest_wishlist_v1';
 const WishlistContext = createContext(null);
 
-function readWishlist() {
+function wishlistKey(userId) {
+  return `atoz_wishlist_v1:${userId}`;
+}
+
+function readWishlist(userId) {
+  if (!userId) return [];
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    const saved = JSON.parse(localStorage.getItem(wishlistKey(userId)) || '[]');
     return Array.isArray(saved) ? saved.filter(id => typeof id === 'string') : [];
   } catch {
     return [];
@@ -14,18 +19,26 @@ function readWishlist() {
 }
 
 export function WishlistProvider({ children }) {
-  const [productIds, setProductIds] = useState(readWishlist);
+  const [productIds, setProductIds] = useState([]);
   const { showToast } = useToast();
+  const { user } = useCustomerAuth();
+  const requireSignIn = useRequireSignIn();
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(productIds));
-  }, [productIds]);
+    setProductIds(readWishlist(user?.id));
+  }, [user?.id]);
 
   const toggleProduct = productId => {
+    if (!requireSignIn()) {
+      showToast('Sign in to use your wishlist');
+      return;
+    }
     const saved = productIds.includes(productId);
-    setProductIds(current => saved
-      ? current.filter(id => id !== productId)
-      : [...current, productId]);
+    const next = saved
+      ? productIds.filter(id => id !== productId)
+      : [...productIds, productId];
+    setProductIds(next);
+    localStorage.setItem(wishlistKey(user.id), JSON.stringify(next));
     showToast(saved ? 'Removed from wishlist' : 'Saved to wishlist');
   };
 
@@ -34,7 +47,7 @@ export function WishlistProvider({ children }) {
     count: productIds.length,
     toggleProduct,
     isSaved: productId => productIds.includes(productId)
-  }), [productIds]);
+  }), [productIds, user?.id, requireSignIn]);
 
   return <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>;
 }

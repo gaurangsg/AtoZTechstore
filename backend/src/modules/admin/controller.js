@@ -12,6 +12,18 @@ async function getAdministrators(req, res) {
   res.json({ data: await service.listAdministrators(req.validatedQuery.limit) });
 }
 
+async function getCustomers(req, res) {
+  const result = await service.listCustomers(req.validatedQuery);
+  res.json({
+    data: result.customers,
+    meta: {
+      limit: req.validatedQuery.limit,
+      offset: req.validatedQuery.offset,
+      total: result.total
+    }
+  });
+}
+
 async function getOrders(req, res) {
   const result = await service.listOrders(req.validatedQuery);
   res.json({
@@ -34,4 +46,4 @@ async function updateOrder(req, res) {
   res.json({ data: order });
 }
 
-module.exports = { getCurrentAdmin, getAdministrators, getOrders, updateOrder };
+module.exports = { getCurrentAdmin, getAdministrators, getCustomers, getOrders, updateOrder };

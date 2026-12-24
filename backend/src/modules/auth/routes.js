@@ -1,6 +1,7 @@
 const express = require('express');
 const { z } = require('zod');
 const controller = require('./controller');
+const { authenticateUser } = require('../../middleware/authenticateUser');
 const { validateBody } = require('../../middleware/validateBody');
 
 const router = express.Router();
@@ -22,5 +23,6 @@ const refreshSchema = z.object({
 router.post('/register', validateBody(registerSchema), controller.register);
 router.post('/login', validateBody(signInSchema), controller.login);
 router.post('/refresh', validateBody(refreshSchema), controller.refresh);
+router.get('/me', authenticateUser, controller.getCurrentUser);
 
 module.exports = router;

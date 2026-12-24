@@ -20,7 +20,7 @@ export default function WishlistPage() {
         ? <div className="catalogue-grid">{products.map(product => <ProductCard key={product.id} product={product} />)}</div>
         : <EmptyState
             title="Your wishlist is waiting"
-            message="Save a product to keep it close. Your saved items are stored on this device."
+            message="Save a product to keep it close. Your saved items stay with your signed-in account."
             action={<Link className="button button-primary" to="/shop">Browse products</Link>}
           />}
     </div>

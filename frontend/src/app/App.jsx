@@ -9,19 +9,22 @@ import SearchOverlay from '@/components/feedback/SearchOverlay';
 import { ToastProvider } from '@/components/feedback/ToastContext';
 import { CartProvider } from '@/features/cart/CartContext';
 import { WishlistProvider } from '@/features/wishlist/WishlistContext';
+import { AuthProvider } from '@/features/auth/AuthContext';
 import { UIProvider } from '@/hooks/useUI';
 
 export default function App() {
   return (
-    <UIProvider>
-      <ToastProvider>
-        <CartProvider>
-          <WishlistProvider>
-            <AppShell />
-          </WishlistProvider>
-        </CartProvider>
-      </ToastProvider>
-    </UIProvider>
+    <AuthProvider>
+      <UIProvider>
+        <ToastProvider>
+          <CartProvider>
+            <WishlistProvider>
+              <AppShell />
+            </WishlistProvider>
+          </CartProvider>
+        </ToastProvider>
+      </UIProvider>
+    </AuthProvider>
   );
 }
 

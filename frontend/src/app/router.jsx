@@ -9,6 +9,7 @@ import AccountPage from '@/pages/AccountPage';
 import AdminPage from '@/pages/AdminPage';
 import StaticPage from '@/pages/StaticPage';
 import WishlistPage from '@/pages/WishlistPage';
+import RequireCustomer from '@/features/auth/RequireCustomer';
 
 export const routes = [
   { path: '/', element: <HomePage /> },
@@ -17,18 +18,18 @@ export const routes = [
   { path: '/categories/:slug', element: <CataloguePage /> },
   { path: '/products/:slug', element: <ProductPage /> },
   { path: '/search', element: <CataloguePage /> },
-  { path: '/wishlist', element: <WishlistPage /> },
-  { path: '/cart', element: <CartPage /> },
-  { path: '/checkout', element: <CheckoutPage /> },
+  { path: '/wishlist', element: <RequireCustomer><WishlistPage /></RequireCustomer> },
+  { path: '/cart', element: <RequireCustomer><CartPage /></RequireCustomer> },
+  { path: '/checkout', element: <RequireCustomer><CheckoutPage /></RequireCustomer> },
   { path: '/login', element: <AuthPage mode="login" /> },
   { path: '/signup', element: <AuthPage mode="signup" /> },
   { path: '/password-reset', element: <AuthPage mode="reset" /> },
-  { path: '/account', element: <AccountPage section="overview" /> },
-  { path: '/account/profile', element: <AccountPage section="profile" /> },
-  { path: '/account/addresses', element: <AccountPage section="addresses" /> },
-  { path: '/account/orders', element: <AccountPage section="orders" /> },
-  { path: '/account/orders/:orderId', element: <AccountPage section="order-detail" /> },
-  { path: '/account/security', element: <AccountPage section="security" /> },
+  { path: '/account', element: <RequireCustomer><AccountPage section="overview" /></RequireCustomer> },
+  { path: '/account/profile', element: <RequireCustomer><AccountPage section="profile" /></RequireCustomer> },
+  { path: '/account/addresses', element: <RequireCustomer><AccountPage section="addresses" /></RequireCustomer> },
+  { path: '/account/orders', element: <RequireCustomer><AccountPage section="orders" /></RequireCustomer> },
+  { path: '/account/orders/:orderId', element: <RequireCustomer><AccountPage section="order-detail" /></RequireCustomer> },
+  { path: '/account/security', element: <RequireCustomer><AccountPage section="security" /></RequireCustomer> },
   { path: '/admin', element: <Navigate to="/admin/overview" replace /> },
   { path: '/admin/login', element: <AuthPage mode="admin" /> },
   { path: '/admin/*', element: <AdminPage /> },

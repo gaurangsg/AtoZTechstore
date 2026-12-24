@@ -20,6 +20,10 @@ const adminOrdersQuerySchema = z.object({
   offset: z.coerce.number().int().min(0).max(10000).default(0),
   status: z.enum(orderStatuses).optional()
 }).strict();
+const adminCustomersQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+  offset: z.coerce.number().int().min(0).max(10000).default(0)
+}).strict();
 const orderParamsSchema = z.object({ orderId: z.string().uuid() }).strict();
 const updateOrderSchema = z.object({
   status: z.enum(orderStatuses),
@@ -29,6 +33,7 @@ const updateOrderSchema = z.object({
 router.use(authenticateUser);
 router.get('/me', requireAdmin('super_admin', 'admin', 'staff'), controller.getCurrentAdmin);
 router.get('/orders', requireAdmin('super_admin', 'admin', 'staff'), validateQuery(adminOrdersQuerySchema), controller.getOrders);
+router.get('/customers', requireAdmin('super_admin', 'admin', 'staff'), validateQuery(adminCustomersQuerySchema), controller.getCustomers);
 router.patch(
   '/orders/:orderId',
   requireAdmin('super_admin', 'admin', 'staff'),

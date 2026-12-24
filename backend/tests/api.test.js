@@ -31,22 +31,40 @@ test('customer routes require a bearer token', async () => {
   });
 });
 
-test('WhatsApp checkout validates customer and cart fields before database access', async () => {
+test('auth session endpoint requires a bearer token', async () => {
+  await withServer(async baseUrl => {
+    const response = await fetch(`${baseUrl}/api/auth/me`);
+    assert.equal(response.status, 401);
+    const body = await response.json();
+    assert.equal(body.error.code, 'AUTHENTICATION_REQUIRED');
+  });
+});
+
+test('WhatsApp checkout requires sign-in before accepting order details', async () => {
   await withServer(async baseUrl => {
     const response = await fetch(`${baseUrl}/api/checkout/orders`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ items: [], paymentMethod: 'wire' })
     });
-    assert.equal(response.status, 400);
+    assert.equal(response.status, 401);
     const body = await response.json();
-    assert.equal(body.error.code, 'INVALID_BODY');
+    assert.equal(body.error.code, 'AUTHENTICATION_REQUIRED');
   });
 });
 
 test('administrator order routes require authentication', async () => {
   await withServer(async baseUrl => {
     const response = await fetch(`${baseUrl}/api/admin/orders`);
+    assert.equal(response.status, 401);
+    const body = await response.json();
+    assert.equal(body.error.code, 'AUTHENTICATION_REQUIRED');
+  });
+});
+
+test('administrator customer routes require authentication', async () => {
+  await withServer(async baseUrl => {
+    const response = await fetch(`${baseUrl}/api/admin/customers`);
     assert.equal(response.status, 401);
     const body = await response.json();
     assert.equal(body.error.code, 'AUTHENTICATION_REQUIRED');

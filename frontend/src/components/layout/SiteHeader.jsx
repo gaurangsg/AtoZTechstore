@@ -4,6 +4,7 @@ import { Menu, Search, Heart, UserRound, X } from 'lucide-react';
 import { useUI } from '@/hooks/useUI';
 import { useCart } from '@/features/cart/CartContext';
 import { useWishlist } from '@/features/wishlist/WishlistContext';
+import { useCustomerAuth } from '@/features/auth/AuthContext';
 
 const links = [
   ['Home', '/'],
@@ -17,6 +18,7 @@ export default function SiteHeader({ menuOpen, setMenuOpen }) {
   const { openSearch } = useUI();
   const { itemCount } = useCart();
   const { count: wishlistCount } = useWishlist();
+  const { user } = useCustomerAuth();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -54,7 +56,7 @@ export default function SiteHeader({ menuOpen, setMenuOpen }) {
             <Heart size={20} aria-hidden="true" />
             {wishlistCount > 0 && <span className="cart-count">{wishlistCount}</span>}
           </Link>
-          <Link className="icon-button account-action desktop-only" to="/login" aria-label="Sign in or view your account">
+          <Link className="icon-button account-action desktop-only" to={user ? '/account' : '/login'} aria-label={user ? 'View your account' : 'Sign in or create an account'}>
             <UserRound size={20} aria-hidden="true" />
           </Link>
           <Link className="icon-button cart-action" to="/cart" aria-label={`Cart, ${itemCount} items`}>

@@ -65,7 +65,8 @@ export async function apiRequest(path, options = {}) {
     window.localStorage.getItem(accessTokenKey)
   );
 
-  if (response.status === 401 && !path.startsWith('/api/auth/')) {
+  const doesNotUseRefresh = ['/api/auth/login', '/api/auth/register', '/api/auth/refresh'].includes(path);
+  if (response.status === 401 && !doesNotUseRefresh) {
     const session = await refreshAuthSession();
     if (session) {
       response = await sendRequest(path, options, session.accessToken);

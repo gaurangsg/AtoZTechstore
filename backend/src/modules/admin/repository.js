@@ -21,6 +21,17 @@ async function listAdministrators(client, limit) {
   return unwrapQueryResult(result, 'Failed to retrieve administrator accounts.');
 }
 
+async function listCustomers(client, options) {
+  const result = await client
+    .from('profiles')
+    .select('id, email, full_name, phone, created_at', { count: 'exact' })
+    .order('created_at', { ascending: false })
+    .range(options.offset, options.offset + options.limit - 1);
+
+  const customers = unwrapQueryResult(result, 'Failed to retrieve customer accounts.');
+  return { customers, total: result.count || 0 };
+}
+
 async function listOrders(client, options) {
   let ordersQuery = client
     .from('orders')
@@ -79,4 +90,4 @@ async function updateOrder(client, { orderId, status, paymentStatus, changedBy }
   return unwrapQueryResult(result, 'Failed to update administrator order.');
 }
 
-module.exports = { findAdminRole, listAdministrators, listOrders, updateOrder };
+module.exports = { findAdminRole, listAdministrators, listCustomers, listOrders, updateOrder };

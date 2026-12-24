@@ -97,7 +97,7 @@ export default function HomePage() {
           <div className="order-copy">
             <span className="eyebrow">YOUR PICKS, YOUR CHOICE</span>
             <h3>Build your AtoZ cart.</h3>
-            <p>Add products, review your selections, and call us if you need help. Online checkout is being prepared.</p>
+            <p>Add products, review your selections, and confirm delivery and payment details with AtoZ on WhatsApp.</p>
             <div className="order-actions">
               <Link className="button button-dark" to="/cart">Go to cart <ArrowRight size={18} aria-hidden="true" /></Link>
               <a className="order-text-link" href="#featured-products">Explore products</a>

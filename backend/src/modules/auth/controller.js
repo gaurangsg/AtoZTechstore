@@ -13,4 +13,8 @@ async function refresh(req, res) {
   res.json({ data: await service.refresh(req.validatedBody) });
 }
 
-module.exports = { register, login, refresh };
+function getCurrentUser(req, res) {
+  res.json({ data: req.authUser });
+}
+
+module.exports = { register, login, refresh, getCurrentUser };

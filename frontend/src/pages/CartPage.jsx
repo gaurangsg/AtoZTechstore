@@ -15,8 +15,8 @@ export default function CartPage() {
 
   return (
     <div className="page cart-page">
-      <Seo title="Cart" description="Review your AtoZTechstore guest cart." canonicalPath="/cart" noindex />
-      <header className="page-heading"><span className="eyebrow eyebrow-dark">Guest cart</span><h1>Your cart</h1></header>
+      <Seo title="Cart" description="Review your AtoZTechstore cart." canonicalPath="/cart" noindex />
+      <header className="page-heading"><span className="eyebrow eyebrow-dark">Your account cart</span><h1>Your cart</h1></header>
       {!resolved.length ? (
         <EmptyState
           title="Your cart is empty"
