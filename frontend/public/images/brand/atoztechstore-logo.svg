@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 238 48" fill="none">
+  <rect x="2" y="2" width="44" height="44" rx="13" fill="#20A766"/>
+  <path d="M10 33 18.5 14 27 33M13.5 25h10" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 16h12l-12 13h12" stroke="#DDF8E9" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="35" cy="34" r="1.7" fill="#DDF8E9"/>
+  <text x="58" y="31" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="750" letter-spacing="-0.8" fill="#17233B">AtoZ<tspan fill="#20A766">Techstore</tspan></text>
+</svg>
