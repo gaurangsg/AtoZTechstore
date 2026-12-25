@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
-import { Menu, Search, Heart, ShoppingCart, UserRound, X } from 'lucide-react';
+import { BadgeCheck, Menu, MessageCircle, Search, Heart, ShoppingCart, Truck, UserRound, X } from 'lucide-react';
 import { useUI } from '@/hooks/useUI';
 import { useCart } from '@/features/cart/CartContext';
 import { useWishlist } from '@/features/wishlist/WishlistContext';
@@ -30,6 +30,13 @@ export default function SiteHeader({ menuOpen, setMenuOpen }) {
 
   return (
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
+      <div className="store-announcement" aria-label="Store information">
+        <div className="store-announcement-inner">
+          <span><Truck size={15} aria-hidden="true" /> Free delivery above ₹599</span>
+          <span><BadgeCheck size={15} aria-hidden="true" /> Single-piece shopping on most products</span>
+          <a href="https://wa.me/917498088314" target="_blank" rel="noreferrer"><MessageCircle size={15} aria-hidden="true" /> COD and UPI confirmed on WhatsApp</a>
+        </div>
+      </div>
       <div className="header-inner">
         <Link className="brand" to="/" aria-label="AtoZTechstore home">
           <img className="brand-logo" src="/images/brand/atoztechstore-logo.svg" alt="" />

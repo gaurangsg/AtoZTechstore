@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronRight, ShoppingCart } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { placeholderProducts } from '@/features/catalogue/products';
+import { useCart } from '@/features/cart/CartContext';
 
 const productImages = placeholderProducts[0].images;
 
@@ -13,6 +14,9 @@ const slides = [
     copy: 'Explore six massage modes and adjustable intensity in a portable foot and hand EMS massager.',
     badge: 'V4.1 EMS',
     image: productImages[0],
+    productId: placeholderProducts[0].id,
+    variantId: placeholderProducts[0].variants[0].id,
+    price: placeholderProducts[0].displayPrice,
     action: 'Explore the massager',
     to: '/products/v4-1-ems-foot-hand-massager'
   },
@@ -26,6 +30,9 @@ const slides = [
       src: '/images/products/bracelets/bracelet-pair.jpg',
       alt: 'Two silver-toned bracelets from the AtoZTechstore product collection'
     },
+    productId: placeholderProducts[1].id,
+    variantId: placeholderProducts[1].variants[0].id,
+    price: placeholderProducts[1].displayPrice,
     action: 'Explore the collection',
     to: '/products/925-sterling-silver-kada'
   },
@@ -39,6 +46,9 @@ const slides = [
       src: '/images/products/book-stand/superhero-book-stand-main.jpg',
       alt: 'Superhero silhouette metal bookend holding a row of books'
     },
+    productId: placeholderProducts[2].id,
+    variantId: placeholderProducts[2].variants[0].id,
+    price: placeholderProducts[2].displayPrice,
     action: 'Explore book stands',
     to: '/products/superhero-metal-book-stand'
   },
@@ -52,6 +62,9 @@ const slides = [
       src: '/images/products/book-stand/superwoman-book-stand-main.jpg',
       alt: 'Superwoman silhouette metal book stand shown with books'
     },
+    productId: placeholderProducts[3].id,
+    variantId: placeholderProducts[3].variants[0].id,
+    price: placeholderProducts[3].displayPrice,
     action: 'Explore the reading stand',
     to: '/products/superwoman-book-stand'
   }
@@ -71,6 +84,7 @@ export default function HeroCarousel() {
   const [isHovered, setIsHovered] = useState(false);
   const [hasFocus, setHasFocus] = useState(false);
   const [isInViewport, setIsInViewport] = useState(true);
+  const { addItem } = useCart();
   const carouselRef = useRef(null);
   const slide = slides[active];
   const showPrevious = () => setActive(index => (index + slides.length - 1) % slides.length);
@@ -125,8 +139,10 @@ export default function HeroCarousel() {
           <p className="hero-overline">{slide.badge}</p>
           <h1>{slide.title}<br /><span>{slide.emphasis}</span></h1>
           <p className="hero-description">{slide.copy}</p>
+          <div className="hero-purchase-line"><strong>{slide.price}</strong><span>Listed price · owner confirms availability</span></div>
           <div className="hero-actions">
             <Link className="button button-accent" to={slide.to}>{slide.action}<ArrowRight size={18} aria-hidden="true" /></Link>
+            <button type="button" className="button hero-add-to-cart" onClick={() => addItem(slide.productId, slide.variantId, 1)}><ShoppingCart size={17} aria-hidden="true" /> Add to cart</button>
           </div>
           {active === 0 && <div className="hero-trustline"><span>Made in India</span><i /><span>Six massage modes</span><i /><span>Adjustable intensity</span></div>}
         </div>
