@@ -119,6 +119,22 @@ test('sign-in rejects invalid credentials without exposing provider details', as
   );
 });
 
+test('sign-in explains when the account email still needs confirmation', async () => {
+  const service = createAuthService(() => ({
+    auth: {
+      signInWithPassword: async () => ({
+        data: { user: null, session: null },
+        error: { status: 400, code: 'email_not_confirmed', message: 'Email not confirmed' }
+      })
+    }
+  }));
+
+  await assert.rejects(
+    service.login({ email: 'ada@example.com', password: 'strong-password' }),
+    error => error.status === 403 && error.code === 'EMAIL_NOT_CONFIRMED'
+  );
+});
+
 test('session refresh returns the rotated Supabase session', async () => {
   const service = createAuthService(() => ({
     auth: {
@@ -142,6 +158,46 @@ test('session refresh returns the rotated Supabase session', async () => {
 
   assert.equal(result.session.accessToken, 'new-access-token');
   assert.equal(result.session.refreshToken, 'new-refresh-token');
+});
+
+test('password reset sends a recovery link to the configured storefront route', async () => {
+  let received;
+  const service = createAuthService(() => ({
+    auth: {
+      resetPasswordForEmail: async (email, options) => {
+        received = { email, options };
+        return { error: null };
+      }
+    }
+  }));
+
+  const result = await service.requestPasswordReset({ email: 'ada@example.com' });
+
+  assert.equal(result.accepted, true);
+  assert.equal(received.email, 'ada@example.com');
+  assert.match(received.options.redirectTo, /\/password-reset$/);
+});
+
+test('password reset confirmation updates only the authenticated account', async () => {
+  let received;
+  const service = createAuthService(() => ({}), () => ({
+    auth: {
+      admin: {
+        updateUserById: async (userId, attributes) => {
+          received = { userId, attributes };
+          return { data: { user: { id: userId } }, error: null };
+        }
+      }
+    }
+  }));
+
+  const result = await service.updatePassword({ userId: 'verified-user-id', password: 'new-test-password' });
+
+  assert.deepEqual(result, { updated: true });
+  assert.deepEqual(received, {
+    userId: 'verified-user-id',
+    attributes: { password: 'new-test-password' }
+  });
 });
 
 test('registration rejects invalid bodies before contacting Supabase', async () => {

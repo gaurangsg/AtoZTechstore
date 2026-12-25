@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { placeholderProducts } from '@/features/catalogue/products';
 
@@ -125,7 +125,6 @@ export default function HeroCarousel() {
           <p className="hero-description">{slide.copy}</p>
           <div className="hero-actions">
             <Link className="button button-accent" to={slide.to}>{slide.action}<ArrowRight size={18} aria-hidden="true" /></Link>
-            <a className="hero-scroll-link" href="#who-we-are"><span><ArrowDown size={16} aria-hidden="true" /></span> Discover AtoZ</a>
           </div>
           <div className="hero-trustline">
             {active === 0
@@ -134,9 +133,9 @@ export default function HeroCarousel() {
           </div>
         </div>
 
-        <div className="hero-visual" key={`visual-${active}`}>
+        <Link className="hero-visual" key={`visual-${active}`} to={slide.to} aria-label={`View ${slide.badge}`}>
           <SlideArtwork image={slide.image} badge={slide.badge} />
-        </div>
+        </Link>
       </div>
     </section>
   );

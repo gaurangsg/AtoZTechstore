@@ -19,7 +19,7 @@ export default function SiteFooter() {
           </div>
         </div>
         <div>
-          <h2>restaurant contact</h2>
+          <h2>Owner contact</h2>
           <div className="footer-contact-list">
             <a className="footer-contact-link" href="mailto:atoztechstore18@gmail.com">
               <Mail size={16} aria-hidden="true" />

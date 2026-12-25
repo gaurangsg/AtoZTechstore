@@ -1,4 +1,5 @@
-const { getSupabaseAdminClient } = require('../../config/supabase');
+const { createSupabaseAuthClient, getSupabaseAdminClient } = require('../../config/supabase');
+const { environment } = require('../../config/environment');
 const { HttpError } = require('../../errors/HttpError');
 
 function formatSession(session) {
@@ -24,6 +25,12 @@ function providerError(error, operation) {
   }
 
   if (operation === 'login') {
+    const providerCode = String(error.code || error.error_code || '').toLowerCase();
+    const providerMessage = String(error.message || '').toLowerCase();
+    if (providerCode === 'email_not_confirmed' || providerMessage.includes('email not confirmed')) {
+      return new HttpError(403, 'EMAIL_NOT_CONFIRMED', 'Please confirm your email address using the link we sent, then sign in.');
+    }
+
     return new HttpError(401, 'INVALID_CREDENTIALS', 'The email or password is incorrect.');
   }
 
@@ -31,10 +38,14 @@ function providerError(error, operation) {
     return new HttpError(401, 'INVALID_SESSION', 'The session has expired. Please sign in again.');
   }
 
+  if (operation === 'password-reset') {
+    return new HttpError(503, 'PASSWORD_RESET_UNAVAILABLE', 'Password reset is temporarily unavailable.', true);
+  }
+
   return new HttpError(400, 'REGISTRATION_REJECTED', 'The registration could not be completed. Check your details and try again.');
 }
 
-function createAuthService(clientFactory = getSupabaseAdminClient) {
+function createAuthService(clientFactory = createSupabaseAuthClient, adminClientFactory = getSupabaseAdminClient) {
   return {
     async register({ fullName, email, password }) {
       const client = clientFactory();
@@ -102,6 +113,26 @@ function createAuthService(clientFactory = getSupabaseAdminClient) {
         user: { id: data.user.id, email: data.user.email || null },
         session: formatSession(data.session)
       };
+    },
+
+    async requestPasswordReset({ email }) {
+      const configuredOrigin = environment.corsOrigin.split(',')[0].trim();
+      const redirectBase = configuredOrigin && configuredOrigin !== '*' ? configuredOrigin : 'http://localhost:5173';
+      const redirectTo = new URL('/password-reset', redirectBase).toString();
+      const { error } = await clientFactory().auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) throw providerError(error, 'password-reset');
+      return { accepted: true };
+    },
+
+    async updatePassword({ userId, password }) {
+      const { data, error } = await adminClientFactory().auth.admin.updateUserById(userId, { password });
+      if (error) {
+        throw new HttpError(400, 'PASSWORD_UPDATE_REJECTED', 'The new password could not be saved. Please request a fresh reset link.');
+      }
+      if (!data.user) {
+        throw new HttpError(503, 'AUTHENTICATION_UNAVAILABLE', 'Authentication is temporarily unavailable.', true);
+      }
+      return { updated: true };
     }
   };
 }

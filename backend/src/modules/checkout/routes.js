@@ -8,7 +8,7 @@ const router = express.Router();
 const checkoutSchema = z.object({
   customer: z.object({
     fullName: z.string().trim().min(1).max(120),
-    email: z.string().trim().email().max(254).optional(),
+    email: z.string().trim().email().max(254),
     phone: z.string().trim()
       .regex(/^\+?[0-9\s().-]+$/)
       .refine(value => {
@@ -23,7 +23,7 @@ const checkoutSchema = z.object({
     quantity: z.number().int().min(1).max(25)
   }).strict()).min(1).max(25),
   paymentMethod: z.enum(['cod', 'upi']),
-  customerNote: z.string().trim().max(500).optional()
+  customerNote: z.string().trim().min(1).max(500)
 }).strict();
 
 router.post('/orders', authenticateUser, validateBody(checkoutSchema), controller.createOrder);

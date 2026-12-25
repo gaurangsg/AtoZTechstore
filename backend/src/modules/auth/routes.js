@@ -23,6 +23,8 @@ const refreshSchema = z.object({
 router.post('/register', validateBody(registerSchema), controller.register);
 router.post('/login', validateBody(signInSchema), controller.login);
 router.post('/refresh', validateBody(refreshSchema), controller.refresh);
+router.post('/password-reset', validateBody(z.object({ email: emailSchema }).strict()), controller.requestPasswordReset);
+router.post('/password-reset/confirm', authenticateUser, validateBody(z.object({ password: passwordSchema }).strict()), controller.updatePassword);
 router.get('/me', authenticateUser, controller.getCurrentUser);
 
 module.exports = router;

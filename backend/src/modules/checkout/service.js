@@ -85,9 +85,24 @@ function resolveOrderItems(items) {
 }
 
 async function createWhatsAppOrder(order, orderRepository = repository) {
-  const items = resolveOrderItems(order.items);
-  const customer = { ...order.customer, phone: order.customer.phone.replace(/\D/g, '') };
-  return orderRepository.createWhatsAppOrder(getSupabaseAdminClient(), { ...order, customer, items });
+  try {
+    const items = resolveOrderItems(order.items);
+    const customer = { ...order.customer, phone: order.customer.phone.replace(/\D/g, '') };
+    let client;
+    try {
+      client = getSupabaseAdminClient();
+    } catch (error) {
+      error.stage = 'supabase_client_initialization';
+      throw error;
+    }
+    return await orderRepository.createWhatsAppOrder(client, { ...order, customer, items });
+  } catch (error) {
+    error.stage = error.stage || 'checkout_service';
+    throw error;
+  }
 }
 
-module.exports = { createWhatsAppOrder, resolveOrderItems };
+module.exports = {
+  createWhatsAppOrder,
+  resolveOrderItems
+};

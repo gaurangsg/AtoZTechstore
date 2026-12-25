@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowUpRight, Boxes, Check, ChevronDown, CircleAlert, Clock3, ExternalLink,
-  LayoutDashboard, LogOut, MessageCircle, PackageCheck, RefreshCw, Search, ShieldCheck, ShoppingBag, Users
+  LayoutDashboard, LogOut, MapPin, MessageCircle, PackageCheck, Phone, RefreshCw, Search, ShieldCheck, ShoppingBag, Users, WalletCards
 } from 'lucide-react';
 import Seo from '@/components/seo/Seo';
 import LoadingState from '@/components/feedback/LoadingState';
@@ -11,7 +11,7 @@ import { useCustomerAuth } from '@/features/auth/AuthContext';
 import AdminCustomersPanel from './AdminCustomersPanel';
 
 const orderStatuses = [
-  ['pending_payment', 'Awaiting confirmation'],
+  ['pending_payment', 'New'],
   ['placed', 'Placed'],
   ['confirmed', 'Confirmed'],
   ['processing', 'Processing'],
@@ -49,6 +49,30 @@ function getCustomer(order) {
 
 function getPayment(order) {
   return order.payments?.[order.payments.length - 1] || null;
+}
+
+function getPaymentMethodLabel(payment) {
+  if (payment?.method === 'cod') return 'Cash On Delivery';
+  if (payment?.provider === 'manual_upi_whatsapp') return 'UPI';
+  return 'Not specified';
+}
+
+function getPaymentPendingLabel(payment) {
+  return payment?.method === 'cod' ? 'Cash Due On Delivery' : 'Awaiting Payment';
+}
+
+function getPaymentStatusLabel(payment, status) {
+  if (status === 'pending') return getPaymentPendingLabel(payment);
+  return labelFor(paymentStatuses, status);
+}
+
+function getAddressText(address) {
+  return address.replace(/\n?Map pin: https:\/\/maps\.google\.com\/\?q=[^\n]*/g, '').trim();
+}
+
+function getAddressUrl(address) {
+  const pin = address.match(/https:\/\/maps\.google\.com\/\?q=[^\s\n]+/);
+  return pin?.[0] || `https://maps.google.com/?q=${encodeURIComponent(getAddressText(address) || address)}`;
 }
 
 function waLink(order) {
@@ -152,9 +176,10 @@ export default function AdminPage() {
     });
   }, [orders, search]);
 
-  async function saveOrder(order) {
-    const draft = drafts[order.id] || { status: order.status, paymentStatus: order.payment_status };
+  async function saveOrder(order, nextDraft) {
+    const draft = nextDraft || drafts[order.id] || { status: order.status, paymentStatus: order.payment_status };
     if (draft.status === order.status && draft.paymentStatus === order.payment_status) return;
+    setDrafts(current => ({ ...current, [order.id]: draft }));
     setSavingOrderId(order.id);
     setFeedback('');
 
@@ -166,6 +191,10 @@ export default function AdminPage() {
       setFeedback(`${order.order_number} was updated.`);
       await loadOrders({ quiet: true });
     } catch (error) {
+      setDrafts(current => ({
+        ...current,
+        [order.id]: { status: order.status, paymentStatus: order.payment_status }
+      }));
       setErrorMessage(error.message || 'The order could not be updated.');
     } finally {
       setSavingOrderId('');
@@ -178,7 +207,7 @@ export default function AdminPage() {
   }
 
   if (accessLoading) {
-    return <main className="admin-page"><LoadingState label="Checking administrator access…" /></main>;
+    return <main className="admin-page"><LoadingState label="Checking administrator access..." /></main>;
   }
 
   if (!admin) {
@@ -253,7 +282,7 @@ export default function AdminPage() {
             </div>
 
             {loading ? (
-              <LoadingState label="Loading recent orders…" />
+              <LoadingState label="Loading recent orders..." />
             ) : visibleOrders.length ? (
               <div className="admin-order-list">
                 {visibleOrders.map(order => {
@@ -262,54 +291,47 @@ export default function AdminPage() {
                   const draft = drafts[order.id] || { status: order.status, paymentStatus: order.payment_status };
                   const hasPendingPrice = order.order_items.some(item => item.variant_attributes_snapshot?.pricePendingConfirmation);
                   const contactLink = waLink(order);
-                  const changed = draft.status !== order.status || draft.paymentStatus !== order.payment_status;
                   return (
                     <article className="admin-order-card" key={order.id}>
                       <div className="admin-order-card-head">
-                        <div><span className="admin-order-number">{order.order_number}</span><h3>{customer.name}</h3><time dateTime={order.created_at}>{new Date(order.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</time></div>
-                        <div className="admin-order-head-end"><strong>{currency.format(Number(order.grand_total) || 0)}</strong><span className={`admin-status-pill status-${order.status}`}>{labelFor(orderStatuses, order.status)}</span></div>
+                        <div><span className="admin-order-number">ORDER #{order.order_number}</span><h3>{customer.name}</h3><time dateTime={order.created_at}>{new Date(order.created_at).toLocaleString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' })}</time></div>
+                        <div className="admin-order-head-end"><strong>{currency.format(Number(order.grand_total) || 0)}</strong></div>
                       </div>
 
-                      <div className="admin-order-detail-grid">
-                        <div className="admin-order-customer"><span className="admin-detail-label">CUSTOMER</span>
-                          {customer.phone && <a href={`tel:${customer.phone}`}>{customer.phone}</a>}
-                          {customer.email && <span>{customer.email}</span>}
-                          {customer.address && <p>{customer.address}</p>}
-                          {contactLink && <a className="admin-whatsapp-link" href={contactLink} target="_blank" rel="noreferrer"><MessageCircle size={14} aria-hidden="true" /> Message on WhatsApp <ArrowUpRight size={13} aria-hidden="true" /></a>}
-                        </div>
-                        <div className="admin-order-items"><span className="admin-detail-label">ITEMS</span>
-                          {order.order_items.map(item => (
-                            <div className="admin-order-item-line" key={item.id}>
-                              <span>{item.quantity} × {item.product_name_snapshot}{item.variant_name_snapshot ? ` · ${item.variant_name_snapshot}` : ''}</span>
-                              <strong>{item.variant_attributes_snapshot?.pricePendingConfirmation ? 'Price to confirm' : currency.format(Number(item.line_total) || 0)}</strong>
-                            </div>
-                          ))}
-                          {hasPendingPrice && <small className="admin-price-note">Confirm the final product price with the customer before payment.</small>}
-                        </div>
-                        <div className="admin-order-payment"><span className="admin-detail-label">PAYMENT</span>
-                          <strong>{payment?.method === 'cod' ? 'Cash on delivery' : payment?.provider === 'manual_upi_whatsapp' ? 'UPI via WhatsApp' : 'Not specified'}</strong>
-                          <span>{labelFor(paymentStatuses, order.payment_status)}</span>
-                        </div>
+                      <div className="admin-order-contact-links">
+                        {customer.phone && <a href={`tel:${customer.phone}`}><Phone size={14} aria-hidden="true" />{customer.phone}</a>}
+                        {customer.address && <a href={getAddressUrl(customer.address)} target="_blank" rel="noreferrer"><MapPin size={14} aria-hidden="true" />Open Delivery Address</a>}
                       </div>
 
-                      <details className="admin-order-controls">
-                        <summary>Update order <ChevronDown size={15} aria-hidden="true" /></summary>
+                      <div className="admin-order-payment-line"><WalletCards size={15} aria-hidden="true" /><span>Payment: <strong>{getPaymentMethodLabel(payment)}</strong>{order.payment_status === 'pending' && payment?.method === 'cod' ? ` - ${getPaymentPendingLabel(payment)}` : ''}</span></div>
+                      {customer.address && <p className="admin-order-address-text">{getAddressText(customer.address) || 'Pinned delivery location'}</p>}
+
+                      <div className="admin-order-items">
+                        {order.order_items.map(item => (
+                          <div className="admin-order-item-line" key={item.id}>
+                            <span>{item.quantity} x {item.product_name_snapshot}{item.variant_name_snapshot ? ` - ${item.variant_name_snapshot}` : ""}</span>
+                            <strong>{item.variant_attributes_snapshot?.pricePendingConfirmation ? 'Price to confirm' : currency.format(Number(item.line_total) || 0)}</strong>
+                          </div>
+                        ))}
+                        {hasPendingPrice && <small className="admin-price-note">Confirm the final product price with the customer before payment.</small>}
+                      </div>
+
+                      <div className="admin-order-controls admin-order-controls-visible">
                         <div className="admin-order-edit">
-                          <label>Order status
-                            <select value={draft.status} onChange={event => setDrafts(current => ({ ...current, [order.id]: { ...draft, status: event.target.value } }))}>
+                          <label>Order Status
+                            <select value={draft.status} disabled={savingOrderId === order.id} onChange={event => saveOrder(order, { ...draft, status: event.target.value })}>
                               {orderStatuses.map(([value, label]) => <option value={value} key={value}>{label}</option>)}
                             </select>
                           </label>
-                          <label>Payment status
-                            <select value={draft.paymentStatus} onChange={event => setDrafts(current => ({ ...current, [order.id]: { ...draft, paymentStatus: event.target.value } }))}>
-                              {paymentStatuses.map(([value, label]) => <option value={value} key={value}>{label}</option>)}
+                          <label>Payment
+                            <select value={draft.paymentStatus} disabled={savingOrderId === order.id} onChange={event => saveOrder(order, { ...draft, paymentStatus: event.target.value })}>
+                              {paymentStatuses.map(([value]) => <option value={value} key={value}>{getPaymentStatusLabel(payment, value)}</option>)}
                             </select>
                           </label>
-                          <button type="button" onClick={() => saveOrder(order)} disabled={!changed || savingOrderId === order.id}>
-                            {savingOrderId === order.id ? 'Saving…' : 'Save updates'}
-                          </button>
+                          {savingOrderId === order.id && <span className="admin-order-saving" role="status">Saving...</span>}
                         </div>
-                      </details>
+                      </div>
+                      {contactLink && <a className="admin-whatsapp-link" href={contactLink} target="_blank" rel="noreferrer"><MessageCircle size={14} aria-hidden="true" /> Message on WhatsApp <ArrowUpRight size={13} aria-hidden="true" /></a>}
                     </article>
                   );
                 })}

@@ -24,7 +24,7 @@ export function CartProvider({ children }) {
   const addItem = (productId, variantId, quantity = 1) => {
     if (!requireSignIn()) {
       showToast('Sign in to add items to your cart');
-      return;
+      return false;
     }
     const existing = items.find(item => item.productId === productId && item.variantId === variantId);
     const next = existing
@@ -32,6 +32,7 @@ export function CartProvider({ children }) {
       : [...items, { productId, variantId, quantity }];
     updateItems(next);
     showToast('Added to your cart');
+    return true;
   };
 
   const updateQuantity = (productId, variantId, quantity) => {

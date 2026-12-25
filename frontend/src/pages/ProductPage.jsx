@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { Heart, Star } from 'lucide-react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, Heart, Star } from 'lucide-react';
 import Seo from '@/components/seo/Seo';
 import { allProducts } from '@/features/catalogue/products';
 import { useCart } from '@/features/cart/CartContext';
 import { useWishlist } from '@/features/wishlist/WishlistContext';
 
 export default function ProductPage() {
+  const navigate = useNavigate();
   const { slug } = useParams();
   const product = allProducts.find(item => item.slug === slug || item.legacySlugs?.includes(slug));
   const { addItem } = useCart();
@@ -84,8 +85,10 @@ export default function ProductPage() {
               <span>{quantity}</span>
               <button type="button" aria-label="Increase quantity" onClick={() => setQuantity(value => value + 1)}>+</button>
             </div>
-            <button type="button" className="button button-primary button-large" onClick={() => addItem(product.id, selectedVariant, quantity)}>
-              <span className="cart-emoji" aria-hidden="true">🛒</span> Add to cart
+            <button type="button" className="button button-primary button-large" onClick={() => {
+              if (addItem(product.id, selectedVariant, quantity)) navigate('/checkout');
+            }}>
+              Buy now <ArrowRight size={17} aria-hidden="true" />
             </button>
             <button
               type="button"

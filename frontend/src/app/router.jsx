@@ -19,7 +19,7 @@ export const routes = [
   { path: '/products/:slug', element: <ProductPage /> },
   { path: '/search', element: <CataloguePage /> },
   { path: '/wishlist', element: <RequireCustomer><WishlistPage /></RequireCustomer> },
-  { path: '/cart', element: <RequireCustomer><CartPage /></RequireCustomer> },
+  { path: '/cart', element: <CartPage /> },
   { path: '/checkout', element: <RequireCustomer><CheckoutPage /></RequireCustomer> },
   { path: '/login', element: <AuthPage mode="login" /> },
   { path: '/signup', element: <AuthPage mode="signup" /> },

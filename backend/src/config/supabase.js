@@ -4,17 +4,19 @@ const WebSocket = require('ws');
 
 let adminClient;
 
-function createSupabaseAdminClient() {
+function createConfiguredSupabaseClient() {
   const missingVariables = [
     !environment.supabaseUrl && 'SUPABASE_URL',
     !environment.supabaseServiceRoleKey && 'SUPABASE_SERVICE_ROLE_KEY'
   ].filter(Boolean);
 
   if (missingVariables.length > 0) {
-    throw new Error(
-      `Supabase admin client configuration is missing: ${missingVariables.join(', ')}. ` +
+    const error = new Error(
+      `Supabase server client configuration is missing: ${missingVariables.join(', ')}. ` +
       'Set these variables in backend/.env or the process environment.'
     );
+    error.stage = 'supabase_client_initialization';
+    throw error;
   }
 
   try {
@@ -26,8 +28,18 @@ function createSupabaseAdminClient() {
     const reason = error instanceof Error && /websocket/i.test(error.message)
       ? ' The Node.js WebSocket transport could not be initialized.'
       : ' Check SUPABASE_URL and the installed Supabase runtime configuration.';
-    throw new Error(`Supabase admin client initialization failed.${reason}`);
+    const initializationError = new Error(`Supabase server client initialization failed.${reason}`);
+    initializationError.stage = 'supabase_client_initialization';
+    throw initializationError;
   }
+}
+
+function createSupabaseAdminClient() {
+  return createConfiguredSupabaseClient();
+}
+
+function createSupabaseAuthClient() {
+  return createConfiguredSupabaseClient();
 }
 
 function getSupabaseAdminClient() {
@@ -37,4 +49,4 @@ function getSupabaseAdminClient() {
   return adminClient;
 }
 
-module.exports = { createSupabaseAdminClient, getSupabaseAdminClient };
+module.exports = { createSupabaseAdminClient, createSupabaseAuthClient, getSupabaseAdminClient };

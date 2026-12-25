@@ -22,6 +22,22 @@ test('public product listing rejects invalid pagination before database access',
   });
 });
 
+test('request correlation IDs are generated or accepted only in UUID format', async () => {
+  await withServer(async baseUrl => {
+    const generated = await fetch(`${baseUrl}/api/health`);
+    const generatedId = generated.headers.get('x-correlation-id');
+    assert.match(generatedId, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+
+    const accepted = '123e4567-e89b-42d3-a456-426614174000';
+    const acceptedResponse = await fetch(`${baseUrl}/api/health`, { headers: { 'X-Correlation-ID': accepted } });
+    assert.equal(acceptedResponse.headers.get('x-correlation-id'), accepted);
+
+    const rejected = await fetch(`${baseUrl}/api/health`, { headers: { 'X-Correlation-ID': 'not-a-uuid bearer sensitive' } });
+    assert.notEqual(rejected.headers.get('x-correlation-id'), 'not-a-uuid bearer sensitive');
+    assert.match(rejected.headers.get('x-correlation-id'), /^[0-9a-f-]{36}$/i);
+  });
+});
+
 test('customer routes require a bearer token', async () => {
   await withServer(async baseUrl => {
     const response = await fetch(`${baseUrl}/api/customers/me`);

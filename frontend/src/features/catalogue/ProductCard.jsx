@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Eye, Heart, Star } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ArrowRight, Eye, Heart, Star } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '@/features/cart/CartContext';
 import { useWishlist } from '@/features/wishlist/WishlistContext';
 import DeferredProductStudio from '@/components/media/DeferredProductStudio';
 import Modal from '@/components/feedback/Modal';
 
 export default function ProductCard({ product }) {
+  const navigate = useNavigate();
   const [quickViewOpen, setQuickViewOpen] = useState(false);
   const [selectedVariant, setSelectedVariant] = useState(product.variants[0]?.id || null);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
@@ -18,6 +19,9 @@ export default function ProductCard({ product }) {
     setSelectedImageIndex(0);
     setShow3d(false);
     setQuickViewOpen(true);
+  };
+  const buyNow = quantity => {
+    if (addItem(product.id, selectedVariant, quantity)) navigate('/checkout');
   };
 
   return (
@@ -67,8 +71,8 @@ export default function ProductCard({ product }) {
           )}
           <div className="product-card-actions">
             <strong className="product-card-price">{product.displayPrice ?? '₹00'}</strong>
-            <button type="button" className="button button-primary" onClick={() => addItem(product.id, selectedVariant, 1)} disabled={product.availability === 'out_of_stock'}>
-              <span className="cart-emoji" aria-hidden="true">🛒</span> Add to cart
+            <button type="button" className="button button-primary" onClick={() => buyNow(1)} disabled={product.availability === 'out_of_stock'}>
+              Buy now <ArrowRight size={15} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -136,9 +140,9 @@ export default function ProductCard({ product }) {
             <div className="quick-view-actions">
               <Link className="button button-secondary" to={`/products/${product.slug}`} onClick={() => setQuickViewOpen(false)}>Full details</Link>
               <button type="button" className="button button-primary" onClick={() => {
-                addItem(product.id, selectedVariant, 1);
+                buyNow(1);
                 setQuickViewOpen(false);
-              }}><span className="cart-emoji" aria-hidden="true">🛒</span> Add to cart</button>
+              }}>Buy now <ArrowRight size={15} aria-hidden="true" /></button>
             </div>
           </div>
         </div>

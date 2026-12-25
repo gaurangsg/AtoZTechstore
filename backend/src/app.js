@@ -13,8 +13,18 @@ const wishlistRoutes = require('./modules/wishlist/routes');
 const orderRoutes = require('./modules/orders/routes');
 const adminRoutes = require('./modules/admin/routes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
+const { randomUUID } = require('node:crypto');
 
 const app = express();
+
+app.use((req, res, next) => {
+  const incoming = req.get('x-correlation-id');
+  req.requestId = typeof incoming === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(incoming)
+    ? incoming
+    : randomUUID();
+  res.setHeader('X-Correlation-ID', req.requestId);
+  next();
+});
 
 app.disable('x-powered-by');
 app.use(helmet());
@@ -22,7 +32,10 @@ app.use(cors({
   origin: environment.corsOrigin === '*' ? '*' : environment.corsOrigin.split(',').map(value => value.trim()),
   credentials: true
 }));
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({
+  limit: '1mb',
+  verify: (req, _res, buffer) => { req.rawBody = Buffer.from(buffer); }
+}));
 app.use(express.urlencoded({ extended: true }));
 
 app.get('/', (_req, res) => {

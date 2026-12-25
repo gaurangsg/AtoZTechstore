@@ -8,8 +8,10 @@ In the Supabase Dashboard, open **SQL Editor** for the project configured by `ba
 
 1. `migrations/20261213000000_initial_commerce_schema.sql`
 2. `migrations/20261213001000_rls_triggers_and_storage.sql`
+3. `migrations/20261224000000_whatsapp_orders_and_admin_updates.sql`
+4. `migrations/20261224001000_regrant_whatsapp_order_execution.sql`
 
-The second migration installs row-level security, storage policies, commerce triggers, and the `auth.users` trigger that creates a `public.profiles` row for each new account. Supabase Auth and Storage must be enabled for the project.
+The second migration installs row-level security, storage policies, commerce triggers, and the `auth.users` trigger that creates a `public.profiles` row for each new account. The third migration creates the transactional order RPC and admin order update RPC. The fourth explicitly grants the server-only checkout RPC to Supabase's `service_role`. Supabase Auth and Storage must be enabled for the project.
 
 To confirm the schema exists in SQL Editor, run:
 
