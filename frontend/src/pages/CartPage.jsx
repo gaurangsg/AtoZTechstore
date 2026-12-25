@@ -22,6 +22,8 @@ export default function CartPage() {
   }).filter(item => item.product);
   const knownSubtotal = resolved.reduce((sum, item) => sum + priceFor(item.product) * item.quantity, 0);
   const hasPendingPrice = resolved.some(item => priceFor(item.product) === 0);
+  const freeDeliveryTarget = 599;
+  const deliveryProgress = Math.min(100, (knownSubtotal / freeDeliveryTarget) * 100);
   const suggestions = allProducts.filter(product => !resolved.some(item => item.productId === product.id)).slice(0, 3);
 
   return (
@@ -109,7 +111,15 @@ export default function CartPage() {
               <h2>Order summary</h2>
               <div className="modern-cart-summary-line"><span>Items</span><strong>{itemCount}</strong></div>
               <div className="modern-cart-summary-line"><span>Estimated subtotal</span><strong>{knownSubtotal ? currency.format(knownSubtotal) : 'To confirm'}</strong></div>
-              <div className="modern-cart-summary-line"><span>Delivery</span><strong>Confirmed at checkout</strong></div>
+              <div className="modern-cart-summary-line"><span>Delivery</span><strong>{knownSubtotal >= freeDeliveryTarget ? 'Free' : 'Free above ₹599'}</strong></div>
+              <div className="cart-delivery-progress" aria-label={hasPendingPrice ? 'Delivery will be confirmed with AtoZ' : knownSubtotal >= freeDeliveryTarget ? 'Free delivery unlocked' : `Add ₹${freeDeliveryTarget - knownSubtotal} to unlock free delivery`}>
+                <div className="cart-delivery-progress-copy">{hasPendingPrice
+                  ? <span>Delivery is confirmed with AtoZ</span>
+                  : knownSubtotal >= freeDeliveryTarget
+                  ? <strong>Free delivery unlocked</strong>
+                  : <span>Add <strong>{currency.format(freeDeliveryTarget - knownSubtotal)}</strong> for free delivery</span>}</div>
+                <div className="cart-delivery-progress-track"><span style={{ width: `${hasPendingPrice ? 0 : deliveryProgress}%` }} /></div>
+              </div>
               <div className="modern-cart-summary-total"><span>Estimated total</span><strong>{knownSubtotal ? currency.format(knownSubtotal) : 'To confirm'}</strong></div>
               {hasPendingPrice && <p className="modern-cart-price-note">Some products have a price waiting for confirmation. We’ll confirm the final total before payment.</p>}
               <Link className="button button-primary button-full modern-cart-checkout" to="/checkout">Continue to checkout <ArrowRight size={17} aria-hidden="true" /></Link>

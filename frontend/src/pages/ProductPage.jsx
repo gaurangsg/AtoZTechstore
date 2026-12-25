@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Heart, Star } from 'lucide-react';
+import { ArrowRight, Heart, ShoppingCart, Star } from 'lucide-react';
 import Seo from '@/components/seo/Seo';
 import { allProducts } from '@/features/catalogue/products';
 import { useCart } from '@/features/cart/CartContext';
@@ -85,6 +85,9 @@ export default function ProductPage() {
               <span>{quantity}</span>
               <button type="button" aria-label="Increase quantity" onClick={() => setQuantity(value => value + 1)}>+</button>
             </div>
+            <button type="button" className="button button-secondary button-large" onClick={() => addItem(product.id, selectedVariant, quantity)}>
+              <ShoppingCart size={17} aria-hidden="true" /> Add to cart
+            </button>
             <button type="button" className="button button-primary button-large" onClick={() => {
               if (addItem(product.id, selectedVariant, quantity)) navigate('/checkout');
             }}>

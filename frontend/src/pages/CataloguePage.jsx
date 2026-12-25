@@ -1,44 +1,101 @@
 import { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { ArrowDownWideNarrow, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
 import Seo from '@/components/seo/Seo';
 import EmptyState from '@/components/feedback/EmptyState';
 import ProductCard from '@/features/catalogue/ProductCard';
 import { placeholderProducts } from '@/features/catalogue/products';
 
+const categories = [...new Set(placeholderProducts.map(product => product.category))];
+
+function toSlug(value) {
+  return value.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function listedPrice(product) {
+  return Number(String(product.displayPrice || '').replace(/[^\d]/g, '')) || 0;
+}
+
 export default function CataloguePage() {
   const { slug } = useParams();
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('featured');
-  const title = slug ? slug.replaceAll('-', ' ') : 'Shop';
+  const [priceBand, setPriceBand] = useState('all');
+  const selectedCategory = categories.find(category => toSlug(category) === slug) || '';
+  const normalized = query.trim().toLowerCase();
+
   const products = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    const filtered = placeholderProducts.filter(product => (
-      !normalized || `${product.name} ${product.model} ${product.category} ${product.description}`.toLowerCase().includes(normalized)
-    ));
-    return sort === 'name-desc'
-      ? [...filtered].sort((a, b) => b.name.localeCompare(a.name))
-      : [...filtered].sort((a, b) => a.name.localeCompare(b.name));
-  }, [query, sort]);
+    const filtered = placeholderProducts.filter(product => {
+      const textMatch = !normalized || `${product.name} ${product.model} ${product.category} ${product.description}`.toLowerCase().includes(normalized);
+      const categoryMatch = !selectedCategory || product.category === selectedCategory;
+      const price = listedPrice(product);
+      const priceMatch = priceBand === 'all'
+        || (priceBand === 'under-500' && price > 0 && price < 500)
+        || (priceBand === '500-999' && price >= 500 && price < 1000)
+        || (priceBand === '1000-plus' && price >= 1000);
+      return textMatch && categoryMatch && priceMatch;
+    });
+
+    if (sort === 'name-asc') return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+    if (sort === 'price-asc') return [...filtered].sort((a, b) => listedPrice(a) - listedPrice(b));
+    if (sort === 'price-desc') return [...filtered].sort((a, b) => listedPrice(b) - listedPrice(a));
+    return filtered;
+  }, [normalized, selectedCategory, priceBand, sort]);
+
+  const resetFilters = () => {
+    setQuery('');
+    setPriceBand('all');
+    setSort('featured');
+  };
+  const heading = selectedCategory || (slug ? slug.replaceAll('-', ' ') : 'Shop all products');
 
   return (
-    <div className="page">
-      <Seo title={title} description="Browse the AtoZTechstore product catalogue." canonicalPath={slug ? `/categories/${slug}` : '/shop'} />
-      <header className="page-heading">
-        <span className="eyebrow eyebrow-dark">{slug ? 'Category' : 'Catalogue'}</span>
-        <h1>{title}</h1>
-        <p>Explore the products currently listed by AtoZTechstore. New electronics will be added as catalogue details are confirmed.</p>
+    <div className="page commerce-catalogue">
+      <Seo title={heading} description="Browse the AtoZTechstore product catalogue." canonicalPath={slug ? `/categories/${slug}` : '/shop'} />
+      <header className="commerce-catalogue-heading">
+        <div>
+          <span className="eyebrow eyebrow-dark">THE ATOZ STORE</span>
+          <h1>{heading}</h1>
+          <p>Find the right thing, compare your options, and keep your picks together in one cart.</p>
+        </div>
+        <Link className="catalogue-cart-link" to="/cart">Open your cart <span aria-hidden="true">→</span></Link>
       </header>
-      <div className="catalogue-toolbar" aria-label="Catalogue controls">
-        <input type="search" placeholder="Search products" aria-label="Search products" value={query} onChange={event => setQuery(event.target.value)} />
-        <select aria-label="Sort products" value={sort} onChange={event => setSort(event.target.value)}>
+
+      <section className="catalogue-discovery" aria-label="Browse by category">
+        <div className="catalogue-discovery-heading"><span><SlidersHorizontal size={17} aria-hidden="true" /> Shop by category</span><small>Choose a collection to narrow the range</small></div>
+        <div className="catalogue-category-pills">
+          <Link className={!selectedCategory ? 'is-active' : ''} to="/shop">All products <span>{placeholderProducts.length}</span></Link>
+          {categories.map(category => (
+            <Link className={selectedCategory === category ? 'is-active' : ''} key={category} to={`/categories/${toSlug(category)}`}>
+              {category}<span>{placeholderProducts.filter(product => product.category === category).length}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="catalogue-controls" aria-label="Filter and sort products">
+        <label className="catalogue-search"><Search size={18} aria-hidden="true" /><input type="search" placeholder="Search products, details, or category" aria-label="Search products" value={query} onChange={event => setQuery(event.target.value)} /></label>
+        <label className="catalogue-control-select"><span>Price</span><select aria-label="Filter by price" value={priceBand} onChange={event => setPriceBand(event.target.value)}>
+          <option value="all">Any price</option>
+          <option value="under-500">Under ₹500</option>
+          <option value="500-999">₹500–₹999</option>
+          <option value="1000-plus">₹1,000 and above</option>
+        </select></label>
+        <label className="catalogue-control-select"><span><ArrowDownWideNarrow size={14} aria-hidden="true" /> Sort</span><select aria-label="Sort products" value={sort} onChange={event => setSort(event.target.value)}>
           <option value="featured">Featured</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
           <option value="name-asc">Name: A to Z</option>
-          <option value="name-desc">Name: Z to A</option>
-        </select>
+        </select></label>
+      </section>
+
+      <div className="catalogue-results-heading" aria-live="polite">
+        <p><strong>{products.length}</strong> {products.length === 1 ? 'product' : 'products'}{selectedCategory ? ` in ${selectedCategory}` : ' in the collection'}</p>
+        {(normalized || priceBand !== 'all' || sort !== 'featured') && <button type="button" onClick={resetFilters}><RotateCcw size={14} aria-hidden="true" /> Clear filters</button>}
       </div>
       {products.length
         ? <div className="catalogue-grid">{products.map(product => <ProductCard key={product.id} product={product} />)}</div>
-        : <EmptyState title="No products found" message={`No products match "${query}". Try another search.`} />}
+        : <EmptyState title="No products found" message={`No products match "${query || heading}". Clear filters or try another search.`} />}
     </div>
   );
 }

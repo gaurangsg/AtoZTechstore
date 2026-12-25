@@ -1,9 +1,8 @@
 function cartKey(userId) {
-  return `atoz_cart_v1:${userId}`;
+  return `atoz_cart_v1:${userId || 'guest'}`;
 }
 
 export function readUserCart(userId) {
-  if (!userId) return [];
   try {
     const parsed = JSON.parse(localStorage.getItem(cartKey(userId)) || '[]');
     if (!Array.isArray(parsed)) return [];
@@ -20,10 +19,9 @@ export function readUserCart(userId) {
 }
 
 export function writeUserCart(userId, items) {
-  if (!userId) return;
   localStorage.setItem(cartKey(userId), JSON.stringify(items));
 }
 
 export function clearUserCart(userId) {
-  if (userId) localStorage.removeItem(cartKey(userId));
+  localStorage.removeItem(cartKey(userId));
 }

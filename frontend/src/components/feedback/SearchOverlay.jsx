@@ -29,6 +29,7 @@ export default function SearchOverlay() {
   const results = placeholderProducts.filter(product =>
     !normalized || `${product.name} ${product.model} ${product.category}`.toLowerCase().includes(normalized)
   );
+  const popularQueries = ['EMS massager', 'Silver kada', 'Book stand'];
 
   return (
     <div className="search-backdrop" onMouseDown={event => {
@@ -49,6 +50,7 @@ export default function SearchOverlay() {
             <X size={20} aria-hidden="true" />
           </button>
         </div>
+        {!normalized && <div className="search-trending"><span>Popular searches</span>{popularQueries.map(term => <button type="button" key={term} onClick={() => setQuery(term)}>{term}</button>)}</div>}
         <div className="search-results" aria-live="polite">
           <span className="search-results-label">{normalized ? `${results.length} result${results.length === 1 ? '' : 's'}` : 'Available products'}</span>
           {results.length ? results.map(product => (

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { placeholderProducts } from '@/features/catalogue/products';
 
@@ -73,6 +73,8 @@ export default function HeroCarousel() {
   const [isInViewport, setIsInViewport] = useState(true);
   const carouselRef = useRef(null);
   const slide = slides[active];
+  const showPrevious = () => setActive(index => (index + slides.length - 1) % slides.length);
+  const showNext = () => setActive(index => (index + 1) % slides.length);
 
   useEffect(() => {
     slides.forEach(({ image }) => {
@@ -90,7 +92,7 @@ export default function HeroCarousel() {
 
   useEffect(() => {
     if (!isInViewport || isHovered || hasFocus || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const timer = window.setInterval(() => setActive(index => (index + 1) % slides.length), 3500);
+    const timer = window.setInterval(() => setActive(index => (index + 1) % slides.length), 8500);
     return () => window.clearInterval(timer);
   }, [isInViewport, isHovered, hasFocus]);
 
@@ -136,6 +138,24 @@ export default function HeroCarousel() {
         <Link className="hero-visual" key={`visual-${active}`} to={slide.to} aria-label={`View ${slide.badge}`}>
           <SlideArtwork image={slide.image} badge={slide.badge} />
         </Link>
+      </div>
+      <div className="hero-carousel-controls" role="group" aria-label="Featured products">
+        <button type="button" className="hero-carousel-arrow" onClick={showPrevious} aria-label="Previous featured product"><ArrowLeft size={18} aria-hidden="true" /></button>
+        <div className="hero-carousel-dots" role="tablist" aria-label="Choose a featured product">
+          {slides.map((item, index) => (
+            <button
+              type="button"
+              key={item.badge}
+              role="tab"
+              aria-selected={index === active}
+              aria-label={`Show ${item.badge}`}
+              className={index === active ? 'is-active' : ''}
+              onClick={() => setActive(index)}
+            />
+          ))}
+        </div>
+        <span className="hero-carousel-slide-label">0{active + 1} / 0{slides.length}</span>
+        <button type="button" className="hero-carousel-arrow hero-carousel-next" onClick={showNext} aria-label="Next featured product"><ChevronRight size={20} aria-hidden="true" /></button>
       </div>
     </section>
   );

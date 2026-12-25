@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Eye, Heart, Star } from 'lucide-react';
+import { ArrowRight, Eye, Heart, ShoppingCart, Star } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '@/features/cart/CartContext';
 import { useWishlist } from '@/features/wishlist/WishlistContext';
@@ -23,6 +23,7 @@ export default function ProductCard({ product }) {
   const buyNow = quantity => {
     if (addItem(product.id, selectedVariant, quantity)) navigate('/checkout');
   };
+  const addToCart = quantity => addItem(product.id, selectedVariant, quantity);
 
   return (
     <>
@@ -71,9 +72,14 @@ export default function ProductCard({ product }) {
           )}
           <div className="product-card-actions">
             <strong className="product-card-price">{product.displayPrice ?? '₹00'}</strong>
-            <button type="button" className="button button-primary" onClick={() => buyNow(1)} disabled={product.availability === 'out_of_stock'}>
-              Buy now <ArrowRight size={15} aria-hidden="true" />
-            </button>
+            <div className="product-card-buy-actions">
+              <button type="button" className="button button-secondary product-card-add" onClick={() => addToCart(1)} disabled={product.availability === 'out_of_stock'}>
+                <ShoppingCart size={15} aria-hidden="true" /> Add to cart
+              </button>
+              <button type="button" className="button button-primary product-card-buy" onClick={() => buyNow(1)} disabled={product.availability === 'out_of_stock'}>
+                Buy now <ArrowRight size={15} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
       </article>
@@ -139,6 +145,10 @@ export default function ProductCard({ product }) {
             )}
             <div className="quick-view-actions">
               <Link className="button button-secondary" to={`/products/${product.slug}`} onClick={() => setQuickViewOpen(false)}>Full details</Link>
+              <button type="button" className="button button-secondary" onClick={() => {
+                addToCart(1);
+                setQuickViewOpen(false);
+              }}><ShoppingCart size={15} aria-hidden="true" /> Add to cart</button>
               <button type="button" className="button button-primary" onClick={() => {
                 buyNow(1);
                 setQuickViewOpen(false);

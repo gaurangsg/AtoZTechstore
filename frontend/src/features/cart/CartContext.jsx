@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { readUserCart, writeUserCart } from './cartStorage';
+import { clearUserCart, readUserCart, writeUserCart } from './cartStorage';
 import { useToast } from '@/components/feedback/ToastContext';
-import { useCustomerAuth, useRequireSignIn } from '@/features/auth/AuthContext';
+import { useCustomerAuth } from '@/features/auth/AuthContext';
 
 const CartContext = createContext(null);
 
@@ -9,34 +9,44 @@ export function CartProvider({ children }) {
   const [items, setItems] = useState([]);
   const { showToast } = useToast();
   const { user } = useCustomerAuth();
-  const requireSignIn = useRequireSignIn();
 
   useEffect(() => {
-    setItems(readUserCart(user?.id));
+    const guestItems = readUserCart(null);
+    const savedItems = user?.id ? readUserCart(user.id) : [];
+    const mergedItems = [...savedItems];
+
+    if (user?.id) {
+      guestItems.forEach(guestItem => {
+        const existing = mergedItems.find(item => item.productId === guestItem.productId && item.variantId === guestItem.variantId);
+        if (existing) existing.quantity += guestItem.quantity;
+        else mergedItems.push(guestItem);
+      });
+      if (guestItems.length) {
+        writeUserCart(user.id, mergedItems);
+        clearUserCart(null);
+      }
+    }
+
+    setItems(user?.id ? mergedItems : guestItems);
   }, [user?.id]);
 
   const updateItems = next => {
-    if (!user) return;
     setItems(next);
-    writeUserCart(user.id, next);
+    writeUserCart(user?.id, next);
   };
 
   const addItem = (productId, variantId, quantity = 1) => {
-    if (!requireSignIn()) {
-      showToast('Sign in to add items to your cart');
-      return false;
-    }
+    if (!Number.isInteger(quantity) || quantity < 1) return false;
     const existing = items.find(item => item.productId === productId && item.variantId === variantId);
     const next = existing
       ? items.map(item => item === existing ? { ...item, quantity: item.quantity + quantity } : item)
       : [...items, { productId, variantId, quantity }];
     updateItems(next);
-    showToast('Added to your cart');
+    showToast(`${quantity} ${quantity === 1 ? 'item' : 'items'} added to your cart`);
     return true;
   };
 
   const updateQuantity = (productId, variantId, quantity) => {
-    if (!requireSignIn()) return;
     if (!Number.isInteger(quantity) || quantity < 1) return;
     updateItems(items.map(item =>
       item.productId === productId && item.variantId === variantId
@@ -46,12 +56,11 @@ export function CartProvider({ children }) {
   };
 
   const removeItem = (productId, variantId) => {
-    if (!requireSignIn()) return;
     updateItems(items.filter(item => !(item.productId === productId && item.variantId === variantId)));
   };
 
   const clearCart = () => {
-    if (requireSignIn()) updateItems([]);
+    updateItems([]);
   };
 
   const value = useMemo(() => ({
@@ -61,7 +70,7 @@ export function CartProvider({ children }) {
     updateQuantity,
     removeItem,
     clearCart
-  }), [items, user?.id, requireSignIn]);
+  }), [items, user?.id]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

@@ -34,6 +34,12 @@ const shoppingPromises = [
   { number: '06', title: 'Owner-confirmed orders', description: 'Confirm order and payment details directly with the AtoZ owner.', Icon: ShieldCheck }
 ];
 
+const categoryTiles = [...new Map(placeholderProducts.map(product => [product.category, product])).values()];
+
+function categorySlug(category) {
+  return category.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
 export default function HomePage() {
   return (
     <>
@@ -52,6 +58,15 @@ export default function HomePage() {
             <h2 id="products-title">Find your next favorite.</h2>
             <p>Explore EMS wellness, sterling silver kada, and characterful reading stands.</p>
           </div>
+        </div>
+        <div className="home-category-rail" aria-label="Shop AtoZ categories">
+          {categoryTiles.map(product => (
+            <Link className="home-category-tile" key={product.category} to={`/categories/${categorySlug(product.category)}`}>
+              <span className="home-category-image"><img src={product.images[0].src} alt="" loading="lazy" /></span>
+              <span><strong>{product.category}</strong><small>Explore collection <ArrowRight size={13} aria-hidden="true" /></small></span>
+            </Link>
+          ))}
+          <Link className="home-category-all" to="/shop">View everything <ArrowRight size={16} aria-hidden="true" /></Link>
         </div>
         <div className="product-card-grid home-product-grid">
           {placeholderProducts.map(item => <ProductCard key={item.id} product={item} />)}

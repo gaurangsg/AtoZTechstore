@@ -17,8 +17,8 @@ export const placeholderProducts = [
     discountPercent: null,
     availability: 'unknown',
     availabilityLabel: 'Availability pending',
-    rating: 4.0,
-    reviewCount: 76,
+    rating: null,
+    reviewCount: null,
     supports3d: true,
     variants: [
       { id: 'v42-pro-black-silver', name: 'Black / Silver', sku: null, image: null },
@@ -114,8 +114,8 @@ export const placeholderProducts = [
     discountPercent: null,
     availability: 'unknown',
     availabilityLabel: 'Availability pending',
-    rating: 5.0,
-    reviewCount: 1,
+    rating: null,
+    reviewCount: null,
     variants: [{ id: 'superhero-book-stand-standard', name: 'Superhero design' }],
     specificationLabels: ['Material', 'Style', 'Use'],
     specifications: [
