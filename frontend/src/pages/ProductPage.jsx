@@ -14,7 +14,7 @@ export default function ProductPage() {
   const navigate = useNavigate();
   const { slug } = useParams();
   const product = allProducts.find(item => item.slug === slug || item.legacySlugs?.includes(slug));
-  const { addItem } = useCart();
+  const { items, addItem } = useCart();
   const { showToast } = useToast();
   const { isSaved, toggleProduct } = useWishlist();
   const [selectedVariant, setSelectedVariant] = useState(null);
@@ -50,6 +50,22 @@ export default function ProductPage() {
   const activeVariant = selectedVariant || product.variants[0]?.id || null;
   const unitPrice = Number(String(product.displayPrice || '').replace(/[^\d]/g, '')) || null;
   const orderTotal = unitPrice ? inr.format(unitPrice * quantity) : product.displayPrice;
+  const mrp = Number(product.mrp) || null;
+  const savingPerPiece = mrp && unitPrice && mrp > unitPrice ? mrp - unitPrice : 0;
+  const discountPercent = savingPerPiece ? Math.round((savingPerPiece / mrp) * 100) : 0;
+  const cartSubtotal = items.reduce((total, item) => {
+    const cartProduct = allProducts.find(candidate => candidate.id === item.productId);
+    const amount = Number(String(cartProduct?.displayPrice || '').replace(/[^\d]/g, '')) || 0;
+    return total + amount * item.quantity;
+  }, 0);
+  const projectedSubtotal = cartSubtotal + (unitPrice || 0) * quantity;
+  const freeDeliveryTarget = 599;
+  const remainingForFreeDelivery = Math.max(0, freeDeliveryTarget - projectedSubtotal);
+  const freeDeliveryProgress = Math.min(100, (projectedSubtotal / freeDeliveryTarget) * 100);
+  const hasPendingCartPrice = items.some(item => {
+    const cartProduct = allProducts.find(candidate => candidate.id === item.productId);
+    return !Number(String(cartProduct?.displayPrice || '').replace(/[^\d]/g, ''));
+  });
   const currentImage = product.images[selectedImageIndex] || product.images[0];
   const saved = isSaved(product.id);
   const itemUrl = typeof window !== 'undefined' ? window.location.href : '';
@@ -123,14 +139,15 @@ export default function ProductPage() {
             <div className="product-info-seller"><BadgeCheck size={16} aria-hidden="true" /><span>Sold by <strong>AtoZTechstore</strong></span></div>
           </div>
 
-          <section className="reference-price-panel" aria-label="Price and availability">
+          <section className={`reference-price-panel${savingPerPiece > 0 ? ' has-discount' : ''}`} aria-label="Price and availability">
             <div className="reference-price-main"><span>Price</span><strong>{product.displayPrice ?? 'Ask for price'}</strong><small>Listed price · final details confirmed by AtoZ</small></div>
-            <div className="reference-price-total"><span>YOUR ORDER TOTAL</span><strong>{orderTotal}</strong><small>{quantity} {quantity === 1 ? 'piece' : 'pieces'} · updates with quantity</small></div>
+            {savingPerPiece > 0 && <div className="reference-price-discount"><span>MRP</span><del>{inr.format(mrp)}</del><b>{discountPercent}% OFF</b></div>}
+            <div className="reference-price-total"><span>{savingPerPiece > 0 ? 'YOU SAVE' : 'YOUR ORDER TOTAL'}</span><strong>{savingPerPiece > 0 ? inr.format(savingPerPiece * quantity) : orderTotal}</strong><small>{savingPerPiece > 0 ? `per piece · ${quantity} selected` : `${quantity} ${quantity === 1 ? 'piece' : 'pieces'} · updates with quantity`}</small></div>
             <div className="reference-price-status"><span className="product-stock-dot" /><span>Availability and delivery confirmed by the owner</span></div>
           </section>
 
           <div className="reference-benefit-list">
-            <div><BadgeCheck size={17} aria-hidden="true" /><p><strong>One piece is welcome.</strong> Shop the listed price without stocking up.</p></div>
+            <div><BadgeCheck size={17} aria-hidden="true" /><p><strong>Wholesale price, no minimum order.</strong> Buy a single piece at this price.</p></div>
             <div><Truck size={17} aria-hidden="true" /><p><strong>Free delivery above ₹599.</strong> Delivery details are confirmed with the owner.</p></div>
           </div>
 
@@ -167,6 +184,18 @@ export default function ProductPage() {
             <button type="button" className="button reference-add-to-cart" onClick={addSelectedToCart}><ShoppingCart size={17} aria-hidden="true" /> Add to cart</button>
             <button type="button" className="button reference-buy-now" onClick={buyNow}>Buy now</button>
           </div>
+          <section className={`product-free-delivery-progress${freeDeliveryProgress >= 100 ? ' is-unlocked' : ''}`} aria-label={hasPendingCartPrice ? 'Free delivery progress depends on confirmed prices' : freeDeliveryProgress >= 100 ? 'Free delivery threshold reached' : `${inr.format(remainingForFreeDelivery)} remaining for free delivery`}>
+            <div className="product-free-delivery-heading">
+              <span className="product-free-delivery-icon" aria-hidden="true">✦</span>
+              <div><small>WITH THIS ITEM</small><strong>{hasPendingCartPrice ? 'Add this product toward free delivery' : freeDeliveryProgress >= 100 ? 'Free delivery unlocked for this order' : `Add ${inr.format(remainingForFreeDelivery)} more for free delivery`}</strong><span>Free delivery on orders above {inr.format(freeDeliveryTarget)}</span></div>
+            </div>
+            <div className="product-free-delivery-track" aria-hidden="true">
+              <span className="product-free-delivery-fill" style={{ width: `${hasPendingCartPrice ? 0 : freeDeliveryProgress}%` }} />
+              <span className="product-free-delivery-marker" style={{ left: `${hasPendingCartPrice ? 0 : freeDeliveryProgress}%` }}><Truck size={17} /></span>
+              <span className="product-free-delivery-total" style={{ left: `${Math.max(12, Math.min(88, freeDeliveryProgress))}%` }}>{hasPendingCartPrice ? 'Price to confirm' : inr.format(projectedSubtotal)}</span>
+            </div>
+            <div className="product-free-delivery-scale"><span>Cart total with this item</span><strong>{inr.format(freeDeliveryTarget)} · Free delivery</strong></div>
+          </section>
           <div className="product-buy-box-assurance"><ShieldCheck size={17} aria-hidden="true" /><span>Choose COD or UPI after saving your order. The owner will confirm payment and delivery with you on WhatsApp.</span></div>
           <a className="product-buy-contact" href={`https://wa.me/${ownerPhone}?text=${ownerMessage}`} target="_blank" rel="noreferrer"><MessageCircle size={16} aria-hidden="true" /> Ask the owner about this product</a>
         </section>

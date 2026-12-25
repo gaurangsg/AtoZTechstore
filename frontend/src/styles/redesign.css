@@ -9162,3 +9162,116 @@ body,
   .reference-price-total > small { font-size: 9px; }
   .reference-price-status { grid-column: 1 / -1; }
 }
+
+/* Reference style: real MRP savings and free delivery progress. */
+.reference-price-panel.has-discount {
+  grid-template-columns: minmax(0, 1fr) minmax(92px, .55fr) minmax(140px, .7fr);
+  align-items: center;
+}
+.reference-price-discount {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 4px;
+  min-height: 74px;
+  padding-left: 15px;
+  border-left: 1px solid #dce1e5;
+}
+.reference-price-discount > span { color: #697586; font-size: 11px; }
+.reference-price-discount del { color: #526073; font-size: 14px; }
+.reference-price-discount b {
+  padding: 3px 7px;
+  border-radius: 5px;
+  color: #fff;
+  background: #d52b2e;
+  font-size: 10px;
+  line-height: 1.1;
+}
+.reference-price-panel.has-discount .reference-price-total { min-height: 76px; }
+.product-free-delivery-progress {
+  margin: 17px 0 14px;
+  padding: 15px 16px 12px;
+  border: 1px solid #e5e8ee;
+  border-radius: 13px;
+  background: radial-gradient(ellipse at right top, rgba(213,43,46,.07), transparent 42%), #fff;
+  box-shadow: 0 5px 17px rgba(16,24,39,.045);
+}
+.product-free-delivery-heading { display: flex; align-items: center; gap: 11px; }
+.product-free-delivery-icon {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid #ffd6d8;
+  border-radius: 12px;
+  color: #e02b34;
+  background: #fff0f0;
+  font-size: 21px;
+}
+.product-free-delivery-heading > div { display: grid; gap: 2px; }
+.product-free-delivery-heading small { color: #d52b2e; font-size: 9px; font-weight: 850; letter-spacing: .12em; }
+.product-free-delivery-heading strong { color: #172033; font-size: 13px; line-height: 1.35; }
+.product-free-delivery-heading > div > span { color: #718096; font-size: 11px; }
+.product-free-delivery-track {
+  position: relative;
+  height: 11px;
+  margin: 29px 12px 18px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(135deg, #f5a0a4 0 5px, #fde5e6 5px 10px);
+}
+.product-free-delivery-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  max-width: 100%;
+  border-radius: inherit;
+  background: repeating-linear-gradient(135deg, #d52b2e 0 5px, #f07a7e 5px 10px);
+  transition: width 420ms cubic-bezier(.2,.7,.2,1);
+}
+.product-free-delivery-marker {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 2px solid #d52b2e;
+  border-radius: 50%;
+  color: #d52b2e;
+  background: #fff;
+  box-shadow: 0 2px 7px rgba(213,43,46,.18);
+  transform: translate(-50%, -50%);
+  transition: left 420ms cubic-bezier(.2,.7,.2,1);
+}
+.product-free-delivery-total {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  padding: 3px 7px;
+  border-radius: 6px;
+  color: #fff;
+  background: #d52b2e;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.product-free-delivery-scale { display: flex; justify-content: space-between; gap: 10px; color: #788397; font-size: 10px; }
+.product-free-delivery-scale strong { color: #d52b2e; font-size: 11px; white-space: nowrap; }
+.product-free-delivery-progress.is-unlocked .product-free-delivery-heading strong { color: #137547; }
+.product-free-delivery-progress.is-unlocked .product-free-delivery-icon { color: #16824d; border-color: #c9ead5; background: #eef9f2; }
+.product-free-delivery-progress.is-unlocked .product-free-delivery-fill { background: repeating-linear-gradient(135deg, #27955b 0 5px, #70c68f 5px 10px); }
+.product-free-delivery-progress.is-unlocked .product-free-delivery-marker { border-color: #16824d; color: #16824d; }
+.product-free-delivery-progress.is-unlocked .product-free-delivery-total { background: #16824d; }
+
+@media (max-width: 680px) {
+  .reference-price-panel.has-discount { grid-template-columns: minmax(0, 1fr) minmax(90px, .65fr); }
+  .reference-price-panel.has-discount .reference-price-main { grid-column: 1; grid-row: 1; }
+  .reference-price-panel.has-discount .reference-price-discount { grid-column: 2; grid-row: 1; }
+  .reference-price-panel.has-discount .reference-price-total { grid-column: 1 / -1; grid-row: 2; min-height: 66px; }
+  .product-free-delivery-progress { padding: 13px 12px 11px; }
+  .product-free-delivery-heading strong { font-size: 12px; }
+  .product-free-delivery-scale { font-size: 9px; }
+  .product-free-delivery-scale strong { font-size: 10px; }
+}
