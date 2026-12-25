@@ -128,11 +128,7 @@ export default function HeroCarousel() {
           <div className="hero-actions">
             <Link className="button button-accent" to={slide.to}>{slide.action}<ArrowRight size={18} aria-hidden="true" /></Link>
           </div>
-          <div className="hero-trustline">
-            {active === 0
-              ? <><span>Made in India</span><i /><span>Six massage modes</span><i /><span>Adjustable intensity</span></>
-              : <><span>Real product photos</span><i /><span>Supplied by AtoZTechstore</span></>}
-          </div>
+          {active === 0 && <div className="hero-trustline"><span>Made in India</span><i /><span>Six massage modes</span><i /><span>Adjustable intensity</span></div>}
         </div>
 
         <Link className="hero-visual" key={`visual-${active}`} to={slide.to} aria-label={`View ${slide.badge}`}>

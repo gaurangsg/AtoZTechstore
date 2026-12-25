@@ -34,12 +34,6 @@ const shoppingPromises = [
   { number: '06', title: 'Owner-confirmed orders', description: 'Confirm order and payment details directly with the AtoZ owner.', Icon: ShieldCheck }
 ];
 
-const categoryTiles = [...new Map(placeholderProducts.map(product => [product.category, product])).values()];
-
-function categorySlug(category) {
-  return category.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-}
-
 export default function HomePage() {
   return (
     <>
@@ -55,18 +49,9 @@ export default function HomePage() {
         <div className="product-section-heading">
           <div>
             <span className="eyebrow eyebrow-dark">The AtoZ collection</span>
-            <h2 id="products-title">Find your next favorite.</h2>
-            <p>Explore EMS wellness, sterling silver kada, and characterful reading stands.</p>
+            <h2 id="products-title">Shop the AtoZ collection.</h2>
+            <p>Explore personal wellness, sterling silver accessories, and distinctive reading essentials.</p>
           </div>
-        </div>
-        <div className="home-category-rail" aria-label="Shop AtoZ categories">
-          {categoryTiles.map(product => (
-            <Link className="home-category-tile" key={product.category} to={`/categories/${categorySlug(product.category)}`}>
-              <span className="home-category-image"><img src={product.images[0].src} alt="" loading="lazy" /></span>
-              <span><strong>{product.category}</strong><small>Explore collection <ArrowRight size={13} aria-hidden="true" /></small></span>
-            </Link>
-          ))}
-          <Link className="home-category-all" to="/shop">View everything <ArrowRight size={16} aria-hidden="true" /></Link>
         </div>
         <div className="product-card-grid home-product-grid">
           {placeholderProducts.map(item => <ProductCard key={item.id} product={item} />)}
@@ -83,25 +68,28 @@ export default function HomePage() {
           <span className="brand-about-caption">V4.1 EMS <i /> FOOT &amp; HAND MASSAGER</span>
         </Link>
         <div className="brand-about-copy">
-          <span className="eyebrow eyebrow-dark">About us</span>
+          <span className="eyebrow eyebrow-dark">AT-HOME EMS MASSAGE</span>
           <h2 id="about-title">Why choose AtoZTechstore?</h2>
           <p>
-            We bring useful technology into everyday routines. The V4.1 EMS massager makes it easy
-            to pause for a soothing foot or hand massage at home.
+            Long hours on your feet can make a few quiet minutes feel especially welcome. The V4.1 EMS mat
+            brings a guided massage routine home: sit comfortably, rest your feet on the copper-acupressure
+            surface, select a mode and adjust the pulse strength to a level you enjoy.
           </p>
           <div className="brand-about-benefit">
-            <span className="eyebrow eyebrow-dark">A little time for yourself</span>
-            <h3>Comfort, at your pace.</h3>
+            <span className="eyebrow eyebrow-dark">A routine built around you</span>
+            <h3>Make your wind-down time yours.</h3>
             <p>
-              Choose a massage mode and an intensity that feels comfortable, then unwind after a long day.
-              It is a simple personal-wellness ritual, not a medical treatment.
+              Choose between six EMS modes, then set the intensity to suit your preference. The mat can be used
+              for feet or hands, giving you a simple way to make a deliberate pause part of an evening at home,
+              a break between busy days or the time after a long walk.
             </p>
           </div>
           <ul className="brand-about-features">
-            <li><BadgeCheck size={18} aria-hidden="true" /><span>Six massage modes to explore</span></li>
-            <li><BadgeCheck size={18} aria-hidden="true" /><span>Adjustable intensity for a personal feel</span></li>
-            <li><BadgeCheck size={18} aria-hidden="true" /><span>Copper acupressure plate design</span></li>
+            <li><BadgeCheck size={18} aria-hidden="true" /><span><strong>Six massage modes</strong> to choose a pulse pattern that suits the moment.</span></li>
+            <li><SlidersHorizontal size={18} aria-hidden="true" /><span><strong>Adjustable intensity</strong> so you stay in control of how it feels.</span></li>
+            <li><BadgeCheck size={18} aria-hidden="true" /><span><strong>Copper acupressure plates</strong> designed for foot and hand contact.</span></li>
           </ul>
+          <Link className="button button-primary brand-about-cta" to="/products/v4-1-ems-foot-hand-massager">Shop the EMS massager <ArrowRight size={17} aria-hidden="true" /></Link>
         </div>
       </section>
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
-import { Menu, Search, Heart, UserRound, X } from 'lucide-react';
+import { Menu, Search, Heart, ShoppingCart, UserRound, X } from 'lucide-react';
 import { useUI } from '@/hooks/useUI';
 import { useCart } from '@/features/cart/CartContext';
 import { useWishlist } from '@/features/wishlist/WishlistContext';
@@ -60,7 +60,7 @@ export default function SiteHeader({ menuOpen, setMenuOpen }) {
             <UserRound size={20} aria-hidden="true" />
           </Link>
           <Link className="icon-button cart-action" to="/cart" aria-label={`Cart, ${itemCount} items`}>
-            <span className="cart-emoji" aria-hidden="true">🛒</span>
+            <ShoppingCart size={20} aria-hidden="true" />
             {itemCount > 0 && <span className="cart-count">{itemCount}</span>}
           </Link>
           <button

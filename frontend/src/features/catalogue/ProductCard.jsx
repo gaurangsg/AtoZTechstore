@@ -48,6 +48,7 @@ export default function ProductCard({ product }) {
         <div className="product-card-body">
           <span className="product-category">{product.category}</span>
           <h3><button type="button" className="product-card-title-button" onClick={openQuickView}>{product.name}</button></h3>
+          <p className="product-card-subtitle">{product.model}</p>
           {product.rating !== null && product.reviewCount !== null && (
             <div className="product-rating" aria-label={`Rated ${product.rating} out of 5 from ${product.reviewCount} reviews`}>
               <Star size={14} fill="currentColor" aria-hidden="true" />

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
+import { PhoneCall } from 'lucide-react';
 import { routes } from './router';
 import SiteHeader from '@/components/layout/SiteHeader';
 import MobileBottomNav from '@/components/navigation/MobileBottomNav';
@@ -69,7 +70,7 @@ function AppShell() {
       {isStorefrontPage && <MobileBottomNav />}
       {!isAdminPage && (
         <a className="floating-call-button" href="tel:+917498088314" aria-label="Call AtoZTechstore at +91 7498088314">
-          <span aria-hidden="true">📞</span>
+          <PhoneCall size={21} aria-hidden="true" />
         </a>
       )}
       {isStorefrontPage && <SearchOverlay />}
