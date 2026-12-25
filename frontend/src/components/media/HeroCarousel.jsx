@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ChevronRight, ShoppingCart } from 'lucide-react';
+import { ArrowRight, ShoppingCart } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { placeholderProducts } from '@/features/catalogue/products';
 import { useCart } from '@/features/cart/CartContext';
@@ -87,9 +87,6 @@ export default function HeroCarousel() {
   const { addItem } = useCart();
   const carouselRef = useRef(null);
   const slide = slides[active];
-  const showPrevious = () => setActive(index => (index + slides.length - 1) % slides.length);
-  const showNext = () => setActive(index => (index + 1) % slides.length);
-
   useEffect(() => {
     slides.forEach(({ image }) => {
       const preloadedImage = new Image();
@@ -152,7 +149,6 @@ export default function HeroCarousel() {
         </Link>
       </div>
       <div className="hero-carousel-controls" role="group" aria-label="Featured products">
-        <button type="button" className="hero-carousel-arrow" onClick={showPrevious} aria-label="Previous featured product"><ArrowLeft size={18} aria-hidden="true" /></button>
         <div className="hero-carousel-dots" role="tablist" aria-label="Choose a featured product">
           {slides.map((item, index) => (
             <button
@@ -167,7 +163,6 @@ export default function HeroCarousel() {
           ))}
         </div>
         <span className="hero-carousel-slide-label">0{active + 1} / 0{slides.length}</span>
-        <button type="button" className="hero-carousel-arrow hero-carousel-next" onClick={showNext} aria-label="Next featured product"><ChevronRight size={20} aria-hidden="true" /></button>
       </div>
     </section>
   );

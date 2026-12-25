@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowDownWideNarrow, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import { ArrowDownWideNarrow, RotateCcw, Search } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import Seo from '@/components/seo/Seo';
 import EmptyState from '@/components/feedback/EmptyState';
@@ -11,6 +11,12 @@ const categories = [...new Set(placeholderProducts.map(product => product.catego
 function toSlug(value) {
   return value.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
+
+const categoryCards = categories.map(category => {
+  const productsInCategory = placeholderProducts.filter(product => product.category === category);
+  const featureProduct = productsInCategory[0];
+  return { category, count: productsInCategory.length, image: featureProduct.images[0], slug: toSlug(category) };
+});
 
 function listedPrice(product) {
   return Number(String(product.displayPrice || '').replace(/[^\d]/g, '')) || 0;
@@ -62,12 +68,16 @@ export default function CataloguePage() {
       </header>
 
       <section className="catalogue-discovery" aria-label="Browse by category">
-        <div className="catalogue-discovery-heading"><span><SlidersHorizontal size={17} aria-hidden="true" /> Shop by category</span><small>Choose a collection to narrow the range</small></div>
-        <div className="catalogue-category-pills">
-          <Link className={!selectedCategory ? 'is-active' : ''} to="/shop">All products <span>{placeholderProducts.length}</span></Link>
-          {categories.map(category => (
-            <Link className={selectedCategory === category ? 'is-active' : ''} key={category} to={`/categories/${toSlug(category)}`}>
-              {category}<span>{placeholderProducts.filter(product => product.category === category).length}</span>
+        <div className="catalogue-discovery-heading">
+          <div><h2>Shop by category</h2><p>Explore the collection by what you are looking for.</p></div>
+          <Link to="/shop">View all products <span aria-hidden="true">{'\u2192'}</span></Link>
+        </div>
+        <div className="catalogue-category-cards">
+          {categoryCards.map(({ category, count, image, slug: categorySlug }) => (
+            <Link className={`catalogue-category-card${selectedCategory === category ? ' is-active' : ''}`} key={category} to={`/categories/${categorySlug}`}>
+              <img src={image.src} alt={image.alt} loading="lazy" />
+              <span className="catalogue-category-shade" aria-hidden="true" />
+              <span className="catalogue-category-card-copy"><strong>{category}</strong><small>{count} {count === 1 ? 'product' : 'products'}</small></span>
             </Link>
           ))}
         </div>
