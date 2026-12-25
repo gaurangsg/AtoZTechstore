@@ -8,6 +8,7 @@ import { useWishlist } from '@/features/wishlist/WishlistContext';
 import { useToast } from '@/components/feedback/ToastContext';
 
 const ownerPhone = '917498088314';
+const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
 
 export default function ProductPage() {
   const navigate = useNavigate();
@@ -47,6 +48,8 @@ export default function ProductPage() {
   }
 
   const activeVariant = selectedVariant || product.variants[0]?.id || null;
+  const unitPrice = Number(String(product.displayPrice || '').replace(/[^\d]/g, '')) || null;
+  const orderTotal = unitPrice ? inr.format(unitPrice * quantity) : product.displayPrice;
   const currentImage = product.images[selectedImageIndex] || product.images[0];
   const saved = isSaved(product.id);
   const itemUrl = typeof window !== 'undefined' ? window.location.href : '';
@@ -122,7 +125,8 @@ export default function ProductPage() {
 
           <section className="reference-price-panel" aria-label="Price and availability">
             <div className="reference-price-main"><span>Price</span><strong>{product.displayPrice ?? 'Ask for price'}</strong><small>Listed price · final details confirmed by AtoZ</small></div>
-            <div className="reference-price-status"><span className="product-stock-dot" /><span>Availability confirmed by the owner</span></div>
+            <div className="reference-price-total"><span>YOUR ORDER TOTAL</span><strong>{orderTotal}</strong><small>{quantity} {quantity === 1 ? 'piece' : 'pieces'} · updates with quantity</small></div>
+            <div className="reference-price-status"><span className="product-stock-dot" /><span>Availability and delivery confirmed by the owner</span></div>
           </section>
 
           <div className="reference-benefit-list">
